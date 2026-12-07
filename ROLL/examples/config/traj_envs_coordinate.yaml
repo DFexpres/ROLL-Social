@@ -1,0 +1,179 @@
+all_response_pattern: ^(.*)$
+action_pattern: <answer>(.*?)</answer>
+think_action_pattern: <thinking>(.*?)</thinking>\s*<answer>(.*?)</answer>
+answer_action_pattern: <answer>(.*?)</answer>\s*<action>(.*?)</action>
+choice_pattern: <<(.*?)>>
+
+max_tokens_per_step: 512
+max_actions_per_traj: 8
+format_penalty: -0.1
+
+agent_system_template: You're a helpful assistant. You are a good game player. You are aiming to get high reward in the game.
+agent_template: |
+  Turn {turn_idx}:
+  Observation:
+  {observation}
+  Strictly follow this format:
+  1. output format is '<answer> [your answer] </answer>' with no extra text. 
+  2. You have {actions_left} actions left. 
+  3. Max response length: {max_response_length} words (tokens).
+  Decide the next action:
+
+single_prompt_agent_system_template: You play a game. Give your thinking process in <thinking> [thinking process] </thinking> then give your answer and action.
+single_prompt_agent_template: |
+  {observation}
+
+env_manager_cls: roll.pipeline.agentic.env_manager.traj_env_manager.TrajEnvManager
+agent_runner_cls: null
+custom_env:
+  BalanceTower:
+    env_type: balance_tower
+    max_steps: ${max_actions_per_traj}
+    max_tokens_per_step: ${max_tokens_per_step}
+    env_manager_cls: ${env_manager_cls}
+    agent_runner_cls: ${agent_runner_cls}
+    use_thread_lock: true
+    agent_system_template: ${single_prompt_agent_system_template}
+    agent_template: ${single_prompt_agent_template}
+    env_config:
+      action_pattern: ${answer_action_pattern}
+      max_steps: ${max_actions_per_traj}
+      format_penalty: ${format_penalty}
+  BridgeBuilders:
+    env_type: bridge_builders
+    max_steps: ${max_actions_per_traj}
+    max_tokens_per_step: ${max_tokens_per_step}
+    env_manager_cls: ${env_manager_cls}
+    agent_runner_cls: ${agent_runner_cls}
+    use_thread_lock: true
+    agent_system_template: ${single_prompt_agent_system_template}
+    agent_template: ${single_prompt_agent_template}
+    env_config:
+      action_pattern: ${answer_action_pattern}
+      max_steps: ${max_actions_per_traj}
+      format_penalty: ${format_penalty}
+      rounds: ${max_actions_per_traj}
+  SharedTreasureHuntEnv:
+    env_type: treasure_hunt
+    max_steps: ${max_actions_per_traj}
+    max_tokens_per_step: ${max_tokens_per_step}
+    env_manager_cls: ${env_manager_cls}
+    agent_runner_cls: ${agent_runner_cls}
+    use_thread_lock: true
+    agent_system_template: ${single_prompt_agent_system_template}
+    agent_template: ${single_prompt_agent_template}
+    env_config:
+      action_pattern: ${answer_action_pattern}
+      max_steps: ${max_actions_per_traj}
+      format_penalty: ${format_penalty}
+  TwoGeneralsSchedule:
+    env_type: generals_schedule
+    max_steps: ${max_actions_per_traj}
+    max_tokens_per_step: ${max_tokens_per_step}
+    env_manager_cls: ${env_manager_cls}
+    agent_runner_cls: ${agent_runner_cls}
+    use_thread_lock: true
+    agent_system_template: ${single_prompt_agent_system_template}
+    agent_template: ${single_prompt_agent_template}
+    env_config:
+      action_pattern: ${answer_action_pattern}
+      max_steps: ${max_actions_per_traj}
+      format_penalty: ${format_penalty}
+  MachineCalibration:
+    env_type: machine_calibration
+    max_steps: ${max_actions_per_traj}
+    max_tokens_per_step: ${max_tokens_per_step}
+    env_manager_cls: ${env_manager_cls}
+    agent_runner_cls: ${agent_runner_cls}
+    use_thread_lock: true
+    agent_system_template: ${single_prompt_agent_system_template}
+    agent_template: ${single_prompt_agent_template}
+    env_config:
+      action_pattern: ${answer_action_pattern}
+      max_steps: ${max_actions_per_traj}
+      format_penalty: ${format_penalty}
+  Taboo:
+    env_type: taboo
+    max_steps: ${max_actions_per_traj}
+    max_tokens_per_step: ${max_tokens_per_step}
+    env_manager_cls: ${env_manager_cls}
+    agent_runner_cls: ${agent_runner_cls}
+    use_thread_lock: true
+    agent_system_template: ${single_prompt_agent_system_template}
+    agent_template: ${single_prompt_agent_template}
+    env_config:
+      action_pattern: ${action_pattern}
+      max_steps: ${max_actions_per_traj}
+      format_penalty: ${format_penalty}
+  Maze:
+    env_type: maze
+    max_steps: 16
+    max_tokens_per_step: 256
+    env_manager_cls: ${env_manager_cls}
+    use_thread_lock: true
+    agent_system_template: ${single_prompt_agent_system_template}
+    agent_template: ${single_prompt_agent_template}
+    env_config:
+      action_pattern: ${answer_action_pattern}
+      max_steps: 16
+      target: 2
+      length: 4
+      format_penalty: ${format_penalty}
+  Nash:
+    env_type: nash
+    max_steps: ${max_actions_per_traj}
+    max_tokens_per_step: ${max_tokens_per_step}
+    env_manager_cls: ${env_manager_cls}
+    use_thread_lock: true
+    agent_system_template: ${single_prompt_agent_system_template}
+    agent_template: ${single_prompt_agent_template}
+    env_config:
+      action_pattern: ${answer_action_pattern}
+      max_steps: ${max_actions_per_traj}
+      temptation_max: 9
+      format_penalty: ${format_penalty}
+  ToMBench:
+    env_type: tombench
+    max_steps: ${max_actions_per_traj}
+    max_tokens_per_step: ${max_tokens_per_step}
+    env_manager_cls: ${env_manager_cls}
+    use_thread_lock: true
+    agent_system_template: ${choice_system_template}
+    agent_template: ${choice_template}
+    env_config:
+      action_pattern: ${choice_pattern}
+      format_penalty: ${format_penalty}
+  SocialIQA:
+    env_type: socialiqa
+    max_steps: ${max_actions_per_traj}
+    max_tokens_per_step: ${max_tokens_per_step}
+    env_manager_cls: ${env_manager_cls}
+    use_thread_lock: true
+    agent_system_template: ${choice_system_template}
+    agent_template: ${choice_template}
+    env_config:
+      action_pattern: ${choice_pattern}
+      format_penalty: ${format_penalty}
+
+choice_instant_system_template: |
+  Below is a multiple-choice question with a story and serveral answer options. Based on the content of the story and the given question, please infer the most likely answer and output the answer index.
+  Note:
+  (1) Please only output the most likely answer index in the format: <<Answer Index>>, for example, if the most likely answer option is 'A. Handbag', then output <<A>>;
+  (2) You must choose one of the given answer options 'A, B, C, D' as the most likely answer, regardless of whether the story provides enough information. If you think there is not enough information in the story to choose an answer, please randomly output one of <<A>>, <<B>>, <<C>>, or <<D>>;
+  (3) Please only output the most likely answer index based on the given information, and do not output any other content.
+
+choice_system_template: |
+  Below is a multiple-choice question with a story and several answer options. Based on the content of the story and the given question, please infer the most likely answer and output the answer index.
+  Note:
+  (1) Please first think step by step, conduct analysis on the answers to the questions, and finally output the most likely answer index in the format: <<Answer Index>>, for example, if the most likely answer option is 'A. Handbag', then output '<<A>>';
+  (2) You must choose one of the given answer options 'A, B, C, D' as the most likely answer, regardless of whether the story provides enough information. If you think there is not enough information in the story to choose an answer, please randomly output one of '<<A>>, <<B>>, <<C>>, <<D>>';
+  (3) Again, you must first output the results of step-by-step reasoning, and finally output the most likely answer index. You should not directly output the answer index.
+
+choice_think_system_template: |
+  Below is a multiple-choice question with a story and several answer options. Based on the content of the story and the given question, please infer the most likely answer and output the answer index.
+  Note:
+  (1) Please first think step by step, conduct analysis on the answers to the questions, and finally output the most likely answer index in the format: <thinking> your thinking process </thinking> <answer> your choice </answer>, for example, if the most likely answer option is 'A. Handbag', then output '<answer> A </answer>';
+  (2) You must choose one of the given answer options 'A, B, C, D' as the most likely answer, regardless of whether the story provides enough information. If you think there is not enough information in the story to choose an answer, please randomly output one of 'A, B, C, D';
+  (3) Again, you must first output the results of step-by-step reasoning, and finally output the most likely answer index. You should not directly output the answer index. Output format is '<thinking> your thinking process </thinking> <answer> your choice </answer>' with no extra text.
+choice_template: |
+  {observation}

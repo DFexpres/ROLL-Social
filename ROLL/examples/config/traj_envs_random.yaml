@@ -1,0 +1,104 @@
+all_response_pattern: ^(.*)$
+action_pattern: <answer>(.*?)</answer>
+think_action_pattern: <thinking>(.*?)</thinking>\s*<answer>(.*?)</answer>
+answer_action_pattern: <answer>(.*?)</answer>\s*<action>(.*?)</action>
+choice_pattern: <<(.*?)>>
+
+max_tokens_per_step: 256
+max_actions_per_traj: 8
+format_penalty: -0.1
+step_penalty: -0.1
+
+agent_system_template: You're a helpful assistant. You are a good game player. You are aiming to get high reward in the game.
+agent_template: |
+  Turn {turn_idx}:
+  Observation:
+  {observation}
+  Strictly follow this format:
+  1. output format is '<answer> [your answer] </answer>' with no extra text. 
+  2. You have {actions_left} actions left. 
+  3. Max response length: {max_response_length} words (tokens).
+  Decide the next action:
+
+single_prompt_agent_system_template: You play a game. Output format is <thinking> thinking process </thinking> <answer> message to other players </answer> <action> your action </action>
+single_prompt_agent_template: "{observation}"
+
+env_manager_cls: roll.pipeline.agentic.env_manager.traj_env_manager.TrajEnvManager
+agent_runner_cls: null
+custom_env:
+  PersuasionAuctionRandom:
+    env_type: persuasion_auction_random
+    max_steps: ${max_actions_per_traj}
+    max_tokens_per_step: ${max_tokens_per_step}
+    env_manager_cls: ${env_manager_cls}
+    agent_runner_cls: ${agent_runner_cls}
+    use_thread_lock: true
+    agent_system_template: ${single_prompt_agent_system_template}
+    agent_template: ${single_prompt_agent_template}
+    env_config:
+      action_pattern: ${answer_action_pattern}
+      max_steps: ${max_actions_per_traj}
+      format_penalty: ${format_penalty}
+  NegotiationGridRandom:
+    env_type: negotiation_grid_random
+    max_steps: ${max_actions_per_traj}
+    max_tokens_per_step: ${max_tokens_per_step}
+    env_manager_cls: ${env_manager_cls}
+    agent_runner_cls: ${agent_runner_cls}
+    use_thread_lock: true
+    agent_system_template: ${single_prompt_agent_system_template}
+    agent_template: ${single_prompt_agent_template}
+    env_config:
+      action_pattern: ${answer_action_pattern}
+      max_steps: ${max_actions_per_traj}
+      format_penalty: ${format_penalty}
+  TrustPersuadeGameRandom:
+    env_type: trust_persuade_random
+    max_steps: ${max_actions_per_traj}
+    max_tokens_per_step: ${max_tokens_per_step}
+    env_manager_cls: ${env_manager_cls}
+    agent_runner_cls: ${agent_runner_cls}
+    use_thread_lock: true
+    agent_system_template: ${single_prompt_agent_system_template}
+    agent_template: ${single_prompt_agent_template}
+    env_config:
+      action_pattern: ${answer_action_pattern}
+      max_steps: ${max_actions_per_traj}
+      format_penalty: ${format_penalty}
+  ToMBench:
+    env_type: tombench
+    max_steps: ${max_actions_per_traj}
+    max_tokens_per_step: ${max_tokens_per_step}
+    env_manager_cls: ${env_manager_cls}
+    use_thread_lock: true
+    agent_system_template: ${choice_system_template}
+    agent_template: ${choice_template}
+    env_config:
+      action_pattern: ${choice_pattern}
+      format_penalty: ${format_penalty}
+  SocialIQA:
+    env_type: socialiqa
+    max_steps: ${max_actions_per_traj}
+    max_tokens_per_step: ${max_tokens_per_step}
+    env_manager_cls: ${env_manager_cls}
+    use_thread_lock: true
+    agent_system_template: ${choice_system_template}
+    agent_template: ${choice_template}
+    env_config:
+      action_pattern: ${choice_pattern}
+      format_penalty: ${format_penalty}
+
+choice_system_template: |
+  Below is a multiple-choice question with a story and several answer options. Based on the content of the story and the given question, please infer the most likely answer and output the answer index.
+  Note:
+  (1) Please first think step by step, conduct analysis on the answers to the questions, and finally output the most likely answer index in the format: <<Answer Index>>, for example, if the most likely answer option is 'A. Handbag', then output '<<A>>';
+  (2) You must choose one of the given answer options 'A, B, C, D' as the most likely answer, regardless of whether the story provides enough information. If you think there is not enough information in the story to choose an answer, please randomly output one of '<<A>>, <<B>>, <<C>>, <<D>>';
+  (3) Again, you must first output the results of step-by-step reasoning, and finally output the most likely answer index. You should not directly output the answer index.
+
+choice_think_system_template: |
+  Below is a multiple-choice question with a story and several answer options. Based on the content of the story and the given question, please infer the most likely answer and output the answer index.
+  Note:
+  (1) Please first think step by step, conduct analysis on the answers to the questions, and finally output the most likely answer index in the format: <thinking> your thinking process </thinking> <answer> your choice </answer>, for example, if the most likely answer option is 'A. Handbag', then output '<answer> A </answer>';
+  (2) You must choose one of the given answer options 'A, B, C, D' as the most likely answer, regardless of whether the story provides enough information. If you think there is not enough information in the story to choose an answer, please randomly output one of 'A, B, C, D';
+  (3) Again, you must first output the results of step-by-step reasoning, and finally output the most likely answer index. You should not directly output the answer index. Output format is '<thinking> your thinking process </thinking> <answer> your choice </answer>' with no extra text.
+choice_template: "{observation}"

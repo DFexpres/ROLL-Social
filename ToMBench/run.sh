@@ -1,0 +1,1 @@
+setsid python -u test.py > log.txt 2>&1 &

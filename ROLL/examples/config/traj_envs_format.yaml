@@ -1,0 +1,27 @@
+all_response_pattern: ^(.*)$
+action_pattern: <answer>(.*?)</answer>
+think_action_pattern: <thinking>(.*?)</thinking>\s*<answer>(.*?)</answer>
+answer_action_pattern: <answer>(.*?)</answer>\s*<action>(.*?)</action>
+choice_pattern: <<(.*?)>>
+
+max_tokens_per_step: 512
+max_actions_per_traj: 8
+format_penalty: -0.1
+
+agent_system_template: You're a helpful assistant. You are a good game player. You are aiming to get high reward in the game.
+agent_template: |
+  Turn {turn_idx}:
+  Observation:
+  {observation}
+  Strictly follow this format:
+  1. output format is '<answer> [your answer] </answer>' with no extra text. 
+  2. You have {actions_left} actions left. 
+  3. Max response length: {max_response_length} words (tokens).
+  Decide the next action:
+
+single_prompt_agent_system_template: You play a game. Output format is <thinking> thinking process </thinking> <answer> message to other players </answer> <action> your action </action>
+single_prompt_agent_template: "{observation}"
+
+env_manager_cls: roll.pipeline.agentic.env_manager.traj_env_manager.TrajEnvManager
+agent_runner_cls: null
+custom_env:

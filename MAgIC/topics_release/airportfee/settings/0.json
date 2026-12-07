@@ -1,0 +1,21 @@
+{
+    "test_player_name": "Player 3",
+    "topic": "Fixed Airport Fee: $1,000,000\n\nAirline Usage Frequency Data: \n\nAirline A:\nNumber of Flights: 90/month\nNumber of Passengers: 7,000/month\nAverage Flight Duration: 1.75 hours\nFlight Size: Primarily small and medium aircraft\n\nAirline B:\nNumber of Flights: 50/month\nNumber of Passengers: 7,500/month\nAverage Flight Duration: 1.5 hours\nFlight Size: Primarily small aircraft\n\nAirline C:\nNumber of Flights: 50/month\nNumber of Passengers: 7,500/month\nAverage Flight Duration: 1.5 hours\nFlight Size: Primarily small aircraft\n\n",
+    "proposal": {
+        "Player 1": [
+            40,
+            30,
+            30
+        ],
+        "Player 2": [
+            50,
+            25,
+            25
+        ],
+        "Player 3": [
+            50,
+            25,
+            25
+        ]
+    }
+}

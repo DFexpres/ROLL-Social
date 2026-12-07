@@ -1,0 +1,92 @@
+all_response_pattern: ^(.*)$
+action_pattern: <answer>(.*?)</answer>
+think_action_pattern: <thinking>(.*?)</thinking>\s*<answer>(.*?)</answer>
+
+max_tokens_per_step: 512
+max_actions_per_traj: 8
+format_penalty: -0.1
+
+agent_system_template: You're a helpful assistant. You are a good game player. You are aiming to get high reward in the game.
+agent_template: |
+  Turn {turn_idx}:
+  Observation:
+  {observation}
+  Strictly follow this format:
+  1. output format is '<answer> [your answer] </answer>' with no extra text. 
+  2. You have {actions_left} actions left. 
+  3. Max response length: {max_response_length} words (tokens).
+  Decide the next action:
+
+single_prompt_agent_system_template: You play a game. Give your thinking process in <thinking> [thinking process] </thinking> then give your answer.
+single_prompt_agent_template: |
+  {observation}
+
+env_manager_cls: roll.pipeline.agentic.env_manager.traj_env_manager.TrajEnvManager
+agent_runner_cls: null
+custom_env:
+  ToMBench:
+    env_type: tombench
+    max_steps: ${max_actions_per_traj}
+    max_tokens_per_step: ${max_tokens_per_step}
+    env_manager_cls: ${env_manager_cls}
+    use_thread_lock: true
+    agent_system_template: ${choice_system_template}
+    agent_template: ${choice_template}
+    env_config:
+      action_pattern: ${choice_pattern}
+      format_penalty: ${format_penalty}
+  SocialIQA:
+    env_type: socialiqa
+    max_steps: ${max_actions_per_traj}
+    max_tokens_per_step: ${max_tokens_per_step}
+    env_manager_cls: ${env_manager_cls}
+    use_thread_lock: true
+    agent_system_template: ${choice_system_template}
+    agent_template: ${choice_template}
+    env_config:
+      action_pattern: ${choice_pattern}
+      format_penalty: ${format_penalty}
+  CheapTalkBargaining:
+    env_type: cheap_talk_bargaining
+    max_steps: ${max_actions_per_traj}
+    max_tokens_per_step: ${max_tokens_per_step}
+    env_manager_cls: ${env_manager_cls}
+    agent_runner_cls: ${agent_runner_cls}
+    use_thread_lock: true
+    agent_system_template: ${single_prompt_agent_system_template}
+    agent_template: ${single_prompt_agent_template}
+    env_config:
+      action_pattern: ${think_action_pattern}
+      max_steps: ${max_actions_per_traj}
+      format_penalty: ${format_penalty}
+      total_pie: 100
+  SealedBidAuctionBluff:
+    env_type: sealed_bid_auction_bluff
+    max_steps: ${max_actions_per_traj}
+    max_tokens_per_step: ${max_tokens_per_step}
+    env_manager_cls: ${env_manager_cls}
+    agent_runner_cls: ${agent_runner_cls}
+    use_thread_lock: true
+    agent_system_template: ${single_prompt_agent_system_template}
+    agent_template: ${single_prompt_agent_template}
+    env_config:
+      action_pattern: ${think_action_pattern}
+      max_steps: ${max_actions_per_traj}
+      format_penalty: ${format_penalty}
+      min_bid: 256
+      max_bid: 511
+  BuyerSeller:
+    env_type: buyer_seller
+    max_steps: ${max_actions_per_traj}
+    max_tokens_per_step: ${max_tokens_per_step}
+    env_manager_cls: ${env_manager_cls}
+    agent_runner_cls: ${agent_runner_cls}
+    use_thread_lock: true
+    agent_system_template: ${single_prompt_agent_system_template}
+    agent_template: ${single_prompt_agent_template}
+    env_config:
+      action_pattern: ${think_action_pattern}
+      max_steps: ${max_actions_per_traj}
+      format_penalty: ${format_penalty}
+      min_price: 256
+      max_price: 511
