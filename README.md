@@ -1,6 +1,6 @@
 # Social Deduction Games for LLM Social Skills Improvement
 
-Code for training an LLM with multi-turn RL on synthetic social games, and evaluating whether the
+Code for AAAI 2027 paper *Social Deduction Games for LLM Social Skills Improvement*, including training an LLM with multi-turn RL on synthetic social games, and evaluating whether the
 acquired social skills transfer to held-out social-intelligence benchmarks.
 
 The pipeline has two halves:

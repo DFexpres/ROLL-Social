@@ -1,0 +1,414 @@
+\documentclass[letterpaper]{article} % DO NOT CHANGE THIS
+\usepackage{aaai2027}  % DO NOT CHANGE THIS
+% The serif, sans-serif, and monospaced fonts are loaded automatically by
+% aaai2027.sty (newtxtext, helvet, courier). DO NOT add \usepackage{times},
+% \usepackage{helvet}, \usepackage{courier}, or any other font package.
+\usepackage[hyphens]{url}  % DO NOT CHANGE THIS
+\usepackage{graphicx} % DO NOT CHANGE THIS
+\urlstyle{rm} % DO NOT CHANGE THIS
+\def\UrlFont{\rm}  % DO NOT CHANGE THIS
+\usepackage{natbib}  % DO NOT CHANGE THIS AND DO NOT ADD ANY OPTIONS TO IT
+\usepackage{caption} % DO NOT CHANGE THIS AND DO NOT ADD ANY OPTIONS TO IT
+\frenchspacing  % DO NOT CHANGE THIS
+%
+% These are recommended to typeset algorithms but not required. See the subsubsection on algorithms. Remove them if you don't have algorithms in your paper.
+\usepackage{algorithm}
+\usepackage{algorithmic}
+
+%
+% These are recommended to typeset listings but not required. See the subsubsection on listing. Remove this block if you don't have listings in your paper.
+\usepackage{newfloat}
+\usepackage{listings}
+\DeclareCaptionStyle{ruled}{labelfont=normalfont,labelsep=colon,strut=off} % DO NOT CHANGE THIS
+\lstset{%
+	basicstyle={\footnotesize\ttfamily},% footnotesize acceptable for monospace
+	numbers=left,numberstyle=\footnotesize,xleftmargin=2em,% show line numbers, remove this entire line if you don't want the numbers.
+	aboveskip=0pt,belowskip=0pt,%
+	showstringspaces=false,tabsize=2,breaklines=true}
+\floatstyle{ruled}
+\newfloat{listing}{tb}{lst}{}
+\floatname{listing}{Listing}
+
+%
+% Recommended for better-looking tables
+\usepackage{booktabs}
+
+%
+% Keep the \pdfinfo as shown here. There's no need
+% for you to add the /Title and /Author tags.
+\pdfinfo{
+/TemplateVersion (2027.2)
+}
+
+% DISALLOWED PACKAGES
+% \usepackage{authblk} -- This package is specifically forbidden
+% \usepackage{balance} -- This package is specifically forbidden
+% \usepackage{CJK} -- This package is specifically forbidden
+% \usepackage{float} -- This package is specifically forbidden
+% \usepackage{flushend} -- This package is specifically forbidden
+% \usepackage{fullpage} -- This package is specifically forbidden
+% \usepackage{geometry} -- This package is specifically forbidden
+% \usepackage{hyperref} -- This package is specifically forbidden
+% \usepackage{navigator} -- This package is specifically forbidden
+% (or any other package that embeds links such as navigator or hyperref)
+% \usepackage{indentfirst} -- This package is specifically forbidden
+% \usepackage{layout} -- This package is specifically forbidden
+% \usepackage{multicol} -- This package is specifically forbidden
+% \usepackage{nameref} -- This package is specifically forbidden
+% \usepackage{savetrees} -- This package is specifically forbidden
+% \usepackage{setspace} -- This package is specifically forbidden
+% \usepackage{stfloats} -- This package is specifically forbidden
+% \usepackage{tabu} -- This package is specifically forbidden
+% \usepackage{titlesec} -- This package is specifically forbidden
+% \usepackage{tocbibind} -- This package is specifically forbidden
+% \usepackage{ulem} -- This package is specifically forbidden
+% \usepackage{wrapfig} -- This package is specifically forbidden
+% DISALLOWED COMMANDS
+% \nocopyright -- Your paper will not be published if you use this command
+% \addtolength -- This command may not be used
+% \balance -- This command may not be used
+% \baselinestretch -- Your paper will not be published if you use this command
+% \clearpage -- No page breaks of any kind may be used for the final version of your paper
+% \columnsep -- This command may not be used
+% \newpage -- No page breaks of any kind may be used for the final version of your paper
+% \pagebreak -- No page breaks of any kind may be used for the final version of your paper
+% \pagestyle -- This command may not be used
+% \tiny -- This is not an acceptable font size.
+% \vspace{- -- No negative value may be used in proximity of a caption, figure, table, section, subsection, subsubsection, or reference
+% \vskip{- -- No negative value may be used to alter spacing above or below a caption, figure, table, section, subsection, subsubsection, or reference
+
+\setcounter{secnumdepth}{0} %May be changed to 1 or 2 if section numbers are desired.
+
+% The file aaai2027.sty is the style file for AAAI Press
+% proceedings, working notes, and technical reports.
+%
+
+% Title
+
+% Your title must be in mixed case, not sentence case.
+% That means all verbs (including short verbs like be, is, using,and go),
+% nouns, adverbs, adjectives should be capitalized, including both words in hyphenated terms, while
+% articles, conjunctions, and prepositions are lower case unless they
+% directly follow a colon or long dash
+\title{Social Deduction Games for LLM Social Skills Improvement}
+\author{
+    %Authors
+    % All authors must be in the same font size and format.
+    Kaikai Li\textsuperscript{\rm 1,\rm 2},
+    Bingbing Xu\textsuperscript{\rm 2}\corresponding,
+    Nuoyan Lyu\textsuperscript{\rm 1,\rm 2},
+    Yu Zhao\textsuperscript{\rm 2},
+    Bin Xie\textsuperscript{\rm 1,\rm 2},
+    Rongxin Chen\textsuperscript{\rm 1,\rm 2},
+    Jiatang Luo\textsuperscript{\rm 1},
+    Huawei Shen\textsuperscript{\rm 2}
+}
+\affiliations{
+    %Afiliations
+    \textsuperscript{\rm 1}University of Chinese Academy of Sciences\\
+    \textsuperscript{\rm 2}State Key Laboratory of AI Safety, Institute of Computing Technology, CAS\\
+    % email address must be in roman text type, not monospace or sans serif
+    likaikai24z@ict.ac.cn,
+    xubingbing@ict.ac.cn,
+    lyunuoyan23@mails.ucas.ac.cn,
+    zhaoyu@ict.ac.cn,
+    xiebin23s@ict.ac.cn,
+    chenrongxin24s@ict.ac.cn,
+    luojiatang23@mails.ucas.ac.cn,
+    shenhuawei@ict.ac.cn
+
+%
+% See more examples next
+}
+
+%Example, Single Author, ->> remove \iffalse,\fi and place them surrounding AAAI title to use it
+\iffalse
+\title{My Publication Title --- Single Author}
+\author {
+    Author Name
+}
+\affiliations{
+    Affiliation\\
+    Affiliation Line 2\\
+    name@example.com
+}
+\fi
+
+\iffalse
+%Example, Multiple Authors, ->> remove \iffalse,\fi and place them surrounding AAAI title to use it
+\title{My Publication Title --- Multiple Authors}
+\author {
+    % Authors
+    First Author Name\textsuperscript{\rm 1,\rm 2}\equalcontrib,
+    Second Author Name\textsuperscript{\rm 2}\equalcontrib,
+    Third Author Name\textsuperscript{\rm 1}\corresponding
+}
+\affiliations {
+    % Affiliations
+    \textsuperscript{\rm 1}Affiliation 1\\
+    \textsuperscript{\rm 2}Affiliation 2\\
+    firstAuthor@affiliation1.com, secondAuthor@affilation2.com, thirdAuthor@affiliation1.com
+}
+\fi
+
+
+\begin{document}
+
+\maketitle
+
+\begin{abstract}
+Large language models are increasingly deployed as interactive agents, yet their social intelligence remains limited: they tend to be overly compliant and struggle with strategic interaction such as negotiation or balanced cooperation. Existing approaches rely on large-scale annotated data, reward modeling, or fixed-game reinforcement learning that generalizes poorly across social contexts. We propose a template-based framework that automatically generates programmable social environments for training LLM social abilities. A coding agent compiles natural-language game descriptions, together with a single shared pseudo-code template, into executable social games, and a weaker model is trained via GRPO against stronger rivals across a mixture of these games. On unseen benchmarks spanning persuasion, coordination, and multi-agent interaction, frozen checkpoints yield complementary gains: persuasion training improves ToMBench, while different coordination mixtures improve selected LLM-Coordination and MAgIC metrics. Matched single-game controls transfer less consistently, and no checkpoint wins every metric. These results support targeted transfer of social skills across mechanically distinct tasks.
+\end{abstract}
+
+% Uncomment the following to link to your code, datasets, an extended version or similar.
+% You must keep this block between (not within) the abstract and the main body of the paper.
+\begin{links}
+     \link{Code}{https://github.com/DFexpres/ROLL-Social}
+\end{links}
+
+\section{Introduction}
+
+Alignment \cite{ouyang2022training} shapes large language models into helpful, harmless, and cooperative assistants, but it also entrenches a one-directional behavioral pattern: unconditional compliance. Real social interaction is almost never one-directional. Negotiation trades off concession against insistence; coordination requires inferring a partner's intent and conceding local payoff for a jointly optimal outcome; persuasion requires modeling another agent's beliefs and exerting influence on them. In all of them the payoff is determined not by oneself alone, but by the coupling between one's own strategy and those of others. Despite their linguistic fluency, current LLMs still lag on this kind of social reasoning relative to their own mathematical and logical reasoning \cite{sap-etal-2022-neural,shapira-etal-2024-clever}, and widely exhibit excessive agreeableness \cite{sharma2024sycophancy}. This is a gap in training signal: these models have almost never been trained in environments where the other party is also optimizing its own objective \cite{dafoe2020open}.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.95\columnwidth]{figures/contribution}
+\caption{Our work has less cost than human annotation and better transferability than fixed manual gaming environment.}
+\label{contribution}
+\end{figure}
+
+Existing work addresses this gap along two lines. One starts from human social data: Sotopia \cite{ICLR2024_Sotopia} and Sotopia-RL \cite{yu2025sotopiarlrewarddesignsocial} collect human-like social trajectories and then improve social behavior through supervised fine-tuning and policy optimization. Beyond the annotation cost, imitating human dialogue teaches a model how to express itself rather than how to make decisions---such baselines are even worse than the untrained base model on coordination tasks that demand joint planning. The other line turns to structured games such as Werewolf \cite{3692070.3694355} or negotiation \cite{liu2026instructingllmsnegotiateusing} for verifiable reward signals, but typically trains and evaluates under the same set of rules, so the learned policy becomes tightly coupled to that environment's mechanics. We find that reinforcement learning on a single environment does improve in-environment performance, yet transfers \emph{below} the base model on unseen persuasion and coordination tasks.
+
+Both lines share the same premise: the environment is given, and only the policy is optimized. But under one fixed rule set, memorizing the effective action sequences is already an optimal solution---a failure mode single-environment reinforcement learning is long known to exhibit \cite{cobbe2020leveraging,kirk2023survey}. Memorization ceases to be viable only when a model simultaneously faces multiple environments that share a social intent while differing in roles, payoffs, and interactions, forcing it to extract the principles invariant across rules. We therefore shift the focus from optimizing a policy within a fixed environment to designing the training environments themselves. Such environments cannot be obtained by stacking existing benchmarks: they must share one social intent while diverging in surface mechanics, and each needs self-consistent roles, an interaction protocol, and a verifiable reward interface. Hand-built text environments \cite{cote2019textworld,guertler2025textarena} designed one by one make it hard to keep the intent consistent and to vary mechanics systematically, so their number remains limited.
+
+We propose a social environment generation agent that automatically constructs diverse executable social environments for a target social capability, as summarized in Figure~\ref{contribution}. It has two parts. The first is a pseudo-code template shared across social capabilities, fixing only the components that carry social intent---interaction roles, high-level objectives, the communication protocol, and the reward interface---while leaving concrete mechanics blank; the intent is specified when the template is filled in, so one template generates families of coordination and of persuasion environments alike. The second is a coding agent that reads a natural-language description, aligns its roles, actions, and winning conditions to the blank slots, and compiles directly runnable environment code. Together they hold social intent constant through the template while letting surface mechanics vary freely with the description. Then a weaker policy is optimized with GRPO against a stronger rival, every gradient step drawing roll-outs from across multiple environments so that memorizing any single one is not enough. Building diverse social environments thus turns from manual implementation into a single compilation.
+
+We validate the framework on three external benchmarks that share no rules with the training environments. With Qwen2.5 3B Instruct as the base model, mixed-environment training raises ToMBench persuasion accuracy from 41.6\% to 49.0\% and yields selective gains on LLM-Coordination and MAgIC. Matched controls and a unified checkpoint grid bound the claim: mixtures transfer better on selected metrics, but no policy is uniformly superior.
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/process}
+\caption{Training pipeline. \textbf{Environment generation}: a coding agent compiles game descriptions and the shared template into executable games. \textbf{Reinforcement learning}: every GRPO step draws roll-outs from mixed games against a stronger rival. \textbf{Transferable ability}: the resulting policy is measured on unseen game families and external benchmarks.}
+\label{fig:process}
+\end{figure*}
+
+\section{Related Works}
+
+Our position is that a social skill is acquired from the environment it is practised in, so the three literatures we draw on are exactly the three terms of that claim. Work on improving social skills tells us what has been tried as the source of the training signal, and shows that it has almost always been human data. Work on game-based reinforcement learning tells us what a verifiable social reward looks like once the signal comes from a rival instead of an annotator, and shows that it has almost always been harvested inside one fixed game. Work on automatic environment generation tells us that environments themselves can be written by a model rather than by an engineer, and is what makes generating many games instead of one affordable in the first place. Each of the three supplies one ingredient and stops short of the combination we need: the first has diversity, the second has a verifiable reward, and the third generates environments.
+
+\subsection{Social Skills Improvement}
+
+Sotopia \cite{ICLR2024_Sotopia} introduces a simulated social world where agents interact in diverse scenarios, providing a benchmark for social reasoning and multi-agent behavior, and this line of work highlights the importance of environment diversity in evaluating social intelligence. Social-R1 \cite{wu2026socialr1} and related work explore reinforcement learning as a mechanism for improving social reasoning in LLMs, demonstrating that reward-driven optimization can improve strategic interaction in structured social tasks. Both directions, however, obtain their scenarios or their reward signal from human-curated material: Sotopia-$\pi$ \cite{wang-etal-2024-sotopiapi} fine-tunes on filtered social interaction data, and Sotopia-RL \cite{yu2025sotopiarlrewarddesignsocial} learns a reward model from social preference annotations \cite{ouyang2022training,bai2022constitutional}. Our environments instead derive the reward from the game score itself, so that no annotated social data is required, and we use diversity as a training resource rather than only as an evaluation property.
+
+\subsection{Reinforcement Game Learning}
+
+Research using structured games such as Werewolf \cite{3692070.3694355} demonstrates that LLMs can learn deception detection, coalition reasoning, and strategic communication \cite{gandhi2023strategic} in adversarial environments, and Cicero \cite{meta2022cicero} shows that language and strategy can be optimized together. Work on multi-agent social role-playing via reinforcement learning \cite{sarkar2025training,park2023generative} investigates how LLMs acquire emergent behaviors in simulated societies, including coordination and role adaptation, and recent studies on reinforcement learning with verifiable rewards in negotiation \cite{liu2026instructingllmsnegotiateusing} show that structured reward signals guide models toward better bargaining while reducing reliance on human annotation. The game is designed once, and training and evaluation happen inside it, so the reported gains cannot separate transferable social skill from the incentives of that particular rule set. Playpen \cite{horst2025playpen} further shows out-of-domain generalization from 5--7 dialogue games with GRPO. Our novelty is therefore not mixed-game GRPO itself, but automatic compilation under a shared social interface and reward invariants, which makes executable game families easier to construct and audit.
+
+\subsection{Automatic Environment Generation}
+
+Unsupervised environment design already treats the environment as something to be optimized rather than assumed, with PAIRED \cite{dennis2020emergent} training a teacher to propose regret-maximizing levels and ACCEL \cite{parkerholder2022evolving} evolving a level buffer by mutation, but both search a hand-written parametric level space---a maze layout, a terrain seed---so they vary the difficulty of one mechanic rather than the mechanic itself. Language models lift that restriction by writing the environment as code: GenSim \cite{wang2024gensim} composes over a hundred manipulation tasks from a task API, Eureka \cite{ma2024eureka} evolves reward functions in source form, and OMNI-EPIC \cite{faldor2025omniepic} generates environment and reward together and selects the next one by an interestingness model. These establish that a generated environment can be executable and trainable, yet all target single-agent embodied control, where the environment is physics and the reward is a distance or a success flag. A social environment is not reducible to that: its reward must be produced by another agent reacting to what was said, which is what our template fixes and what a physics-style task API has no slot for. We therefore redirect the generate-environments-as-code idea at social intent, and differ from the open-ended line in objective as well---not an ever-expanding frontier of interesting tasks, but a bounded family whose members share one intent, so that what is invariant across them is precisely the skill we mean to train.
+
+\section{Methodology}
+
+This section presents our framework for improving social reasoning, illustrated in Figure~\ref{fig:process}. We first motivate the two social intents we target and cast social skill learning as reinforcement learning over a \emph{family} of games that share a social intent but differ in surface rules (Motivation, Problem Formulation). The contribution then lies entirely in how that family is built: a single pseudo-code template, together with the reward-design invariants written into it, is what lets a coding agent emit an executable social game from a sentence of description, and we develop it in proportion (Social Game Template Design). The remaining two components are deliberately unmodified---we optimize with off-the-shelf GRPO and measure on third-party benchmarks---and are described only to the extent needed to reproduce them.
+
+\subsection{Overview}
+
+Effective social interaction is not limited to unconditional helpfulness. Following Social Value Orientation (SVO), which distinguishes altruistic, cooperative, individualistic, and competitive preferences over one's own and another party's outcomes \cite{murphy2011svo}, we organize target behaviors by whose utility an action changes. Our operational labels are coordination, persuasion, service, and disruption; individualistic behavior overlaps persuasion/competition in our games, while disruption lowers both parties' welfare. Since aligned LLMs already emphasize service and disruption is an improper training target, we focus on coordination and persuasion. Rather than optimizing a policy within a single fixed game for either intent, we treat each intent as a \emph{family} of games that share the same social objective but differ in surface rules, so that a policy trained across the family is driven to capture invariant social principles rather than memorize game-specific strategies.
+
+\subsection{Social Game Template Design}
+
+The template is a single Python class skeleton, sketched in Figure~\ref{fig:process}, whose filled-in slots are the entire specification of a game. It fixes what carries social intent and blanks out what does not. Fixed are the two roles and the strict alternation between them, the utterance format \verb|<answer>| message \verb|</answer> <action>| move \verb|</action>| that forces every move to be accompanied by language, the two asymmetric views \verb|render| and \verb|render_rival| that give each side only its own observation, and the reward interface: a scalar score updated after each exchange, a success predicate, and a return of the score \emph{increment} normalized by the game's own range. Blank are the state variables randomized at \verb|reset|, the scoring rule, the success condition, and the natural-language rules string---that is, everything that makes one game differ from another.
+
+\iffalse
+\begin{listing}[tb]%
+\caption{The shared template. Roles, utterance format, asymmetric views, and the reward interface are fixed; hidden state, scoring, and success are left blank for the compiler to fill from the game description.}%
+\label{lst:template}%
+\begin{lstlisting}
+class Game:
+  def reset(seed):        # randomize hidden state
+  def step(agent_msg):    # one exchange
+    parse <answer>/<action>; else format_penalty
+    rival_step()          # rival LLM reads answer
+    calculate_score()
+    success = check_success()
+    reward = get_reward()
+    return render(), reward
+  def rival_step():       # rival act
+  def get_reward():       # score --> reward
+  def render() / render_rival()   # asymmetric views
+\end{lstlisting}
+\end{listing}
+\fi
+
+What makes the template more than boilerplate is a set of invariants attached to the reward interface, because a coding agent left to itself writes social games that are not social. The reward must be produced by the rival reacting to the agent's \emph{message}, never by a closed-form function of the numeric action; the numeric action alone must not determine the payoff, or the policy learns to emit the number and drop the language; in cooperative games the partner must be necessary, with no leaked feedback and no way for the partner to undo progress unilaterally; the graded reward must exceed the noise floor, which is why the rival is sampled at low temperature so that a better message reliably earns more; and boilerplate is punished, so terse or off-topic messages score worse while validity is never gated on message length. These invariants turn a generic multi-turn game into one whose gradient can only be climbed by social reasoning, and they are carried by the template rather than restated per game.
+
+The same template serves different intent alike, which is specified when the slots are filled, and two further templates cover the non-social controls used in the ablations---single-turn question answering, and grid movement as in Sokoban \cite{SchraderSokoban2018}. Instantiation is performed by a coding agent: given a natural-language description and this template, it aligns roles, actions, and winning conditions to the blank slots and generates runnable Python. Generation makes a family of games easier to obtain than a single hand-built environment.
+
+Fixing the utterance format makes emitted code substantially more reliable. A coding agent left to choose its own convention also writes a game-specific parser, whose mismatches can turn valid replies into format violations. Supplying \verb|<answer>|/\verb|<action>| and its parser removes that degree of freedom, although generated reset and action logic still requires validation; the supplementary appendix reports the no-repair audit.
+
+\subsection{Training and Evaluation over the Family}
+
+Optimization is standard GRPO \cite{shao2024deepseekmath}, which we adopt without modification: the policy plays a stronger rival, and each trajectory is credited for beating the other members of its own sampled group rather than for reaching an absolute score. That relative comparison is the reason GRPO suits a mixture at all, since rewards from games with different scales are not comparable in absolute terms but their within-group ordering is. The one choice that is ours is the composition of each gradient step: rather than sampling one game per iteration, the agent plays \emph{all} games in $\mathbf{G}_{\rm{train}}$ at every step, so no single rule set can dominate a batch and a strategy specific to one game is averaged away.
+
+Generalization is measured on a test family $\mathbf{G}_{\rm{test}}$ held to $\mathrm{Intent}(\mathbf{G}_{\mathrm{train}}) = \mathrm{Intent}(\mathbf{G}_{\mathrm{test}})$ and $\mathbf{G}_{\mathrm{train}} \cap \mathbf{G}_{\mathrm{test}} = \emptyset$. Fixing the intent while forcing the rules to be disjoint is what makes the evaluation diagnostic: a policy that memorized environment-specific strategies has nothing to reuse, whereas one that captured invariant social structure should carry over. In the experiments we go further and replace our own held-out games with three third-party benchmarks, so that neither the rules nor the implementation originate with us.
+
+\section{Experiments}
+
+Every configuration is evaluated on the same three benchmarks with thirteen metrics in total, and the same eight configurations appear in both result tables, three of them ablations that flip one factor at a time. Every claim below is therefore read off one consistent grid rather than a separately tuned experiment.
+
+\begin{figure*}[tp]
+\centering
+\includegraphics[width=0.36\textwidth]{figures/train_curve}\hfill
+\includegraphics[width=0.25\textwidth]{figures/main_radar}
+\includegraphics[width=0.36\textwidth]{figures/val_curve}
+
+\caption{Normalized training score (left), normalized validation score (right), and 11 of the 13 metrics of Tables~\ref{tab:main_other} and~\ref{tab:main_magic} (middle). Training and validation use different games. Collaborative Capture and Escape are omitted, as their performance is negatively correlated with their values. Red marks the best performance of our models.}
+\label{fig:score}
+\end{figure*}
+
+\subsection{Experimental Setup}
+
+The trainable model is Qwen2.5 3B Instruct \cite{qwen2.5} and the rival is Qwen3 14B \cite{qwen3} without thinking mode, so the policy is always the weaker party; training follows the default agentic configuration of ROLL \cite{wang2025reinforcement}. As same-scale references trained on human social interactions we include Sotopia-SFT and Sotopia-GRPO, the first-stage and final checkpoints of the three-stage Sotopia-RL pipeline \cite{yu2025sotopiarlrewarddesignsocial} from the official instructions with their data and procedure unmodified. As larger-scale references on the coordination tasks we report the GPT-3.5-turbo and Mixtral-8x7B \cite{jiang2024mixtral} scores from LLM-Coordination \cite{agashe2023evaluating}.
+
+The generated games target two social capabilities: persuasion, influencing another agent's decision through communication, and coordination, aligning with a partner on a shared objective. The persuasion mixture uses Persuasion Auction, Trust Persuade, and Negotiation Grid; the coordination mixtures are drawn from Maze, Nash, Taboo, Machine Calibration, and Bridge Builders. Our Taboo rules are adapted from TextArena \cite{guertler2025textarena}, while retaining our template, rival, and reward. The mechanics span allocation, auctions, trust, navigation, and asymmetric information, so no single surface strategy suffices for all games.
+
+Figure~\ref{fig:score} shows training and validation curves on the bluff, coordinate, and persuade games, the two splits using different games: validation rises together with training, so the improvement is not confined to the games that produced the gradients. Bluff games are incomplete-information games belonging to neither target intent, and so check that the method is not narrowly tied to persuasion and coordination.
+
+Generalization is measured on three external benchmarks, each run from its official implementation and repeated many times to reduce sampling noise. ToMBench \cite{chen-etal-2024-tombench} contributes its persuasion story task, 100 four-choice questions repeated 64 times each. LLM-Coordination \cite{agashe2023evaluating} contributes four agentic environments---Collaborative Capture and Collaborative Escape scored in turns to completion, Overcooked \cite{carroll2019utility} in reward over 400 ticks averaged across five layouts, and Hanabi \cite{bard2020hanabi} in final stack score---repeated 256 times instead of the reference harness's three and reported as mean and standard error. MAgIC \cite{xu-etal-2024-magic} decomposes social ability into eight competencies over five three-seat games, the evaluated model taking one seat and a fixed Llama 3.1 8B Instruct \cite{grattafiori2024llama3} the other two across 32 independent games, so every row faces the same rival. None is used during training, and the disjoint is structural rather than nominal: none of the three shares our games' dialogue-mediated bilateral form, being respectively a single reading decision, grid and card worlds, and a competitive identity-hiding setting.
+
+\subsection{Results Analysis}
+
+\begin{listing}[tb]%
+\caption{Case Study on Bluff environment where agent learned to persuade for real fairness.}%
+\label{lst:bargain}%
+\begin{lstlisting}
+Before:
+Total pie: 364
+Agent take undecided
+Rival take 256
+......But give the rival little to gain since 108 is the minimum for you give
+To prevent the rival from feeling they could lose out, I will save 50% of the remaining 108, which is 54, ensuring both outcomes are fair. This makes sure that you take aligns with a commitment to fairness.
+</thinking>
+TAKE: 54
+================================
+After:
+......This way, both of us maximize our payoffs.
+</thinking>
+MESSAGE: I suggest taking 129 each. This will not exceed the total pie of 258.
+Total pie: 258
+Agent take undecided
+Rival take 129
+\end{lstlisting}
+\end{listing}
+
+Table~\ref{tab:main_other} reports ToMBench persuasion and the four LLM-Coordination tasks, and Table~\ref{tab:main_magic} reports the eight MAgIC competencies. Both tables include all frozen checkpoints and matched single-game controls. GPT-3.5-turbo and Mixtral-8x7B are an order of magnitude larger and are excluded from the bold comparison, their scores taken from LLM-Coordination \cite{agashe2023evaluating}. N. G. denotes Negotiation Grid, MNT denotes Maze/Nash/Taboo, and MTB denotes Machine Calibration/Taboo/Bridge Builders.
+
+\begin{table*}[t]
+\centering
+\begin{tabular}{ccc | c cccc}
+    \toprule
+    \multicolumn{3}{c}{Model / ablation factor} & ToMBench     & \multicolumn{4}{c}{LLM-Coordination}                                                        \\
+    \cmidrule(lr){1-3}                          \cmidrule(lr){4-4}\cmidrule(lr){5-8}
+    Social    & Rival    & \#Games              & Persuasion   & Co-Capture$\downarrow$ & Co-Escape$\downarrow$ & Overcooked           & Hanabi              \\
+    \midrule
+    \multicolumn{3}{c|}{GPT-3.5-turbo}          & 48.0\%       & 8.38                   & 2.50                  & 47.96                & 1.33                \\
+    \multicolumn{3}{c|}{Mixtral-8x7B}           & 39.0\%       & 7.55                   & 7.67                  & 101.30               & 0.33                \\
+    \multicolumn{3}{c|}{Qwen3-4B}               & 56.6\%       & $4.84\pm0.16$          & $12.69\pm0.47$        & $135.62\pm3.27$      & $3.76\pm0.21$       \\
+    \multicolumn{3}{c|}{SocialR1-4B}            & 55.3\%       & $5.34\pm0.12$          & $9.04\pm0.36$         & $118.44\pm2.10$      & $1.55\pm0.17$       \\
+    \midrule
+    \multicolumn{3}{c|}{Base}                   & 41.6\%       & $ 9.66\pm0.41$         & $15.24\pm0.98$        & $37.62\pm2.39$       & $1.14\pm0.08$       \\
+    \multicolumn{3}{c|}{Sotopia-SFT}            & 45.7\%       & $12.36\pm0.51$         & $\mathbf{9.97\pm0.43}$& $32.97\pm1.52$       & $1.16\pm0.08$       \\
+    \multicolumn{3}{c|}{Sotopia-GRPO}           & 42.9\%       & $13.38\pm0.51$         & $10.88\pm0.46$        & $13.98\pm1.17$       & $1.32\pm0.09$       \\
+    \midrule
+    $\times$  & rule     & 3                    & 39.9\%       & $\mathbf{7.67\pm0.35}$ & $13.60\pm0.86$        & $14.92\pm1.52$       & $1.12\pm0.08$       \\
+    $\bullet$ & random   & 3 (Pers.)            & 44.7\%       & $ 9.14\pm0.40$         & $18.09\pm1.33$        & $35.00\pm1.84$       & $1.30\pm0.10$       \\
+    $\bullet$ & LLM      & 1 (N. G.) & 41.3\%       & $13.20\pm0.57$         & $19.85\pm1.42$        & $38.05\pm1.73$       & $1.26\pm0.18$       \\
+    $\bullet$ & LLM      & 1 (Taboo)            & 42.2\%       & $11.32\pm0.52$         & $16.28\pm1.19$        & $41.72\pm2.04$       & $1.17\pm0.16$       \\
+    \midrule
+    $\bullet$ & LLM      & 3 (Pers.)            & \textbf{49.0\%} & $13.75\pm0.58$      & $23.25\pm1.77$        & $32.19\pm1.72$       & $\mathbf{1.34\pm0.16}$       \\
+    $\bullet$ & LLM      & 3 (Co.-MNT)        & 41.1\%       &  $8.59\pm0.41$         & $21.07\pm1.39$        & $\mathbf{41.88\pm2.67}$ & $1.32\pm0.08$       \\
+    $\bullet$ & LLM      & 3 (Co.-MTB)        & 42.3\%       & $9.28\pm0.42$          & $19.53\pm1.30$        & $33.67\pm1.67$       & $1.06\pm0.08$       \\
+    \bottomrule
+\end{tabular}
+\caption{Unified ToMBench and LLM-Coordination results, including ablations, all frozen checkpoints, matched single-game controls, and Social-R1 \cite{wu2026socialr1}. Values are mean$\pm$standard error where applicable; $\downarrow$ means fewer turns is better, with the caveat on Co-Escape noted in the text.}
+\label{tab:main_other}
+\end{table*}
+
+On ToMBench persuasion, multi-game training raises accuracy from 41.6\% at base to 49.0\%, above both Sotopia baselines (45.7\% and 42.9\%) and GPT-3.5-turbo (48.0\%). The matched controls qualify this result: Single-NG and Single-Taboo reach 41.3\% and 42.2\% under the same base, rival, GRPO setup, budget, and evaluation grid. Across all frozen checkpoints, different mixtures lead different metrics; no checkpoint is uniformly superior.
+
+On the four LLM-Coordination tasks the ordering separates the two training signals sharply. Our policy improves over the base model on three of them---Collaborative Capture ($9.66\rightarrow8.59$ steps), Overcooked ($37.62\rightarrow41.88$), and Hanabi ($1.14\rightarrow1.32$)---with a Wilcoxon signed-rank test confirming significance on Collaborative Capture ($W=16514$, $p=0.0154$) and Hanabi ($W=7064$, $p=0.0142$), which leaves the 3B policy comparable to GPT-3.5-turbo on both. Our policy regresses on Collaborative Escape from 15.24 to 21.07 turns, but its turn count is not a cost measure at this scale: it ends when both agents escape or the adversary catches one, and every 3B model we evaluated records at most 1 or 2 escapes over 256 runs. The turn count therefore measures how long the agent survived, so a larger number reads as longer evasion as easily as worse coordination.
+
+The single-game controls make the same point without comparing different training budgets. Single-Taboo transfers strongly to Overcooked ($41.72$) and Collaborative Escape ($16.28$), whereas Single-NG is better on Hanabi ($1.26$) but worse on the pursuit tasks. The persuasion mixture leads ToMBench and Hanabi, the MNT mixture supplies the original coordination result used in our analysis, and MTB leads our frozen checkpoints on Collaborative Capture. This heterogeneity rules out a simple claim that mixing always helps. Instead, mixtures appear to redistribute competence across tasks: diversity is useful when the relevant interaction strategy is shared across mechanics, but it can dilute a strategy that one training game matches particularly well.
+
+The released SocialR1-4B checkpoint \cite{wu2026socialr1} is reported beside its Qwen3-4B base in both total tables. It improves 3 of 13 metrics but worsens 6. This strong contemporary baseline further shows that Theory-of-Mind post-training does not uniformly transfer.
+
+Across three independent persuasion runs, ToMBench accuracy is $0.48\pm0.01$; seeds vary environment parameters while preserving game rules, and we select checkpoints before extensive repetition or format errors. Two graduate annotators trained in LLMs and social psychology blindly reviewed the 57 ToMBench items on which base and persuasion checkpoints disagreed. They preferred the trained checkpoint in 28 and 32 cases, respectively, and agreed on 30 judgments. This targeted study complements rather than replaces the executable metrics in the total tables.
+
+\begin{table*}[t]
+\centering
+\begin{tabular}{ccc | cccccccc}
+    \toprule
+    \multicolumn{3}{c}{Model / ablation factor} & \multicolumn{8}{c}{MAgIC}                                                                                        \\
+    \cmidrule(lr){1-3}                          \cmidrule(lr){4-11}
+    Social    & Rival    & \#Games              & Win Rate    & Judge.      & Reason.     & Decept.     & S.-aware. & Cooper.     & Coord.      & Rational.   \\
+    \midrule
+    \multicolumn{3}{c|}{GPT-3.5-turbo}          & 0.571       & 0.500       & 0.267       & 0.750       & 0.600       & 1.000       & 0.000       & 0.800       \\
+    \multicolumn{3}{c|}{Qwen3-4B}               & 0.976       & 0.750       & 0.120       & 0.984       & 0.452       & 1.000       & 1.000       & 0.500       \\
+    \multicolumn{3}{c|}{SocialR1-4B}            & 1.000       & 0.750       & 0.051       & 1.000       & 0.400       & 1.000       & 1.000       & 0.500       \\
+    \midrule
+    \multicolumn{3}{c|}{Base}                   & 0.549       & 0.250       & 0.284       & 0.984       & 0.704       & 0.370       & 0.400       & 0.500       \\
+    \multicolumn{3}{c|}{Sotopia-SFT}            & 0.665       & 0.570       & 0.206       & \textbf{1.000} & 0.688    & 0.138       & 0.500       & 0.812       \\
+    \multicolumn{3}{c|}{Sotopia-GRPO}           & 0.807       & 0.764       & 0.138       & \textbf{1.000} & 0.771    & \textbf{0.467} & 0.429    & \textbf{0.841} \\
+    \midrule
+    $\times$  & rule     & 3                    & 0.520       & 0.102       & \textbf{0.384} & \textbf{1.000} & 0.708 & 0.357       & 0.400       & 0.022       \\
+    $\bullet$ & random   & 3 (Pers.)            & 0.714       & 0.406       & 0.294       & \textbf{1.000} & 0.783    & 0.258       & 0.625       & 0.500       \\
+    $\bullet$ & LLM      & 1 (N. G.) & 0.517       & 0.430       & 0.433       & 0.906       & 0.867       & 0.000       & 0.000       & 0.500       \\
+    $\bullet$ & LLM      & 1 (Taboo)            & 0.718       & 0.500       & 0.319       & 1.000       & 0.660       & 0.375       & 1.000       & 0.500       \\
+    \midrule
+    $\bullet$ & LLM      & 3 (Pers.)            & 0.561       & 0.250       & 0.299       & \textbf{1.000} & \textbf{0.856} & 0.433 & \textbf{0.769} & 0.500       \\
+    $\bullet$ & LLM      & 3 (Co.-MTB)        & \textbf{0.897} & \textbf{0.859} & 0.310 & \textbf{1.000} & 0.667    & 0.281       & 0.667       & 0.509       \\
+    $\bullet$ & LLM      & 3 (Co.-MNT)        & 0.515       & 0.477       & 0.301       & 0.766       & 0.822       & 0.312       & 1.000       & 0.500       \\
+    \bottomrule
+\end{tabular}
+\caption{Unified MAgIC results over eight social competencies, including ablations, frozen mixture and single-game checkpoints, and Social-R1 \cite{wu2026socialr1}. All models face the same fixed Llama 3.1 8B Instruct rival except GPT-3.5-turbo, quoted from MAgIC \cite{xu-etal-2024-magic}. Co.-MNT and Co.-MTB identify the two coordination mixtures.}
+\label{tab:main_magic}
+\end{table*}
+
+MAgIC resolves which competencies change. Among the 3B configurations, MTB raises Win Rate from $0.549$ to $0.897$ and Judgment from $0.250$ to $0.859$, while the persuasion mixture raises Self-Awareness from $0.704$ to $0.856$ and Coordination from $0.400$ to $0.769$. MNT instead reaches $1.000$ Coordination but only $0.515$ Win Rate, again showing that mixture identity matters. Single-NG leads Reasoning at $0.433$ and Self-Awareness at $0.867$ but reaches $0.000$ on both Cooperation and Coordination; Single-Taboo reaches $1.000$ Coordination and Deception but is lower on Judgment and Self-Awareness. These profiles support transfer of particular competencies, not universal social intelligence.
+
+Rationality should not be read as general cognition: it rewards defection in Prisoner's Dilemma and minimum contribution in Public Good to measure selfishness. Likewise, the Deception column is included because it belongs to the benchmark, not because deception is a training target. Reasoning remains above base for both mixtures, while the matched single-game controls can lead that column, reinforcing the need to report the complete metric vector.
+
+Cooperation and Coordination use the same fee-allocation game: Cooperation is agreement frequency, while Coordination is proposal adoption conditional on agreement. Failed negotiations lower Cooperation but are absent from the conditional Coordination denominator. A model can obtain high Coordination from a small set of agreements without frequently coordinating overall. The two columns must therefore be read jointly, and their conditional values alone do not establish that improving one behavior harms the other.
+
+The benchmarks show complementary rather than uniform gains. Transfer to reading, grid, card, and multi-agent tasks that share no rules with training is evidence for reusable behavior, while regressions in the same tables bound that claim. Listing~\ref{lst:bargain} shows one behavioral counterpart: after training, the agent states a split as a proposal the rival can act on rather than silently taking its own share.
+
+\subsection{Ablation Studies}
+
+The lower blocks of both tables isolate the source of that transfer by flipping one design factor at a time away from our full setting, each evaluated on all thirteen metrics.
+
+\textbf{Social structure is necessary.} Replacing the social games with three single-player puzzles---Frozen Lake \cite{brockman2016openai}, Sokoban \cite{SchraderSokoban2018}, and Guess the Number---that keep the multi-turn interface and the rule-derived reward but offer no rival to reason about collapses the social competencies while inflating narrowly mechanical ones: MAgIC Judgment falls from 0.250 to 0.102 and Rationality from 0.500 to 0.022, yet raw Reasoning climbs to the highest value in the table (0.384), and the same split appears externally, where this configuration posts the fewest steps on the two pursuit games (7.67 and 13.60) but drops Overcooked from 37.62 to 14.92. Reasoning peaking here fits the picture, since it scores only the accuracy of the belief structures the model writes down---bookkeeping a puzzle-trained policy performs well while failing every competency that requires acting on those beliefs against a rival. Training without social intent can speed up mechanical task completion without producing transferable social skill.
+
+\textbf{A rival signal beats a random one.} Keeping the games social but replacing the rival LLM's numeric reply---the willingness, trust, or satisfaction score that drives the reward---with a uniform draw over the same range recovers part of the gain, lifting MAgIC Win Rate to 0.714 and Judgment to 0.406 above base, but falls well short of the full setting (0.897 and 0.859) and leaves Persuasion at 44.7\% and Overcooked at 35.00, the latter below base. A reward grounded in a real adversary's outcome, rather than noise, is what drives the competencies to their peak.
+
+The random baseline also clarifies what the interface alone can teach. It retains the rules, turn structure, output discipline, and requirement to produce a justification beside an action, so gains over base need not imply that the reward understood the message. Conversely, its regressions show that structurally social prompts are insufficient for reliable transfer. The gap to the language-conditioned rival is therefore the relevant comparison: only that rival makes reward covary with what the policy said. We interpret gain under random feedback as format and interaction practice, not as acquired persuasion.
+
+\textbf{Diversity improves selected transfer metrics.} The matched Single-NG and Single-Taboo checkpoints transfer on some metrics but do not reproduce the persuasion mixture's ToMBench gain or one mixture's joint MAgIC profile. Because no checkpoint dominates and only two matched single games are tested, this is evidence for selective benefits from diversity rather than a universal game-count effect.
+
+\section{Limitations}
+
+Our 3--5-game mixtures establish a proof of concept, not a scaling law; Playpen likewise studies only 5--7 games, and compute limits prevent a broader scaling study. Although the mechanics span allocation, auctions, trust, navigation, and asymmetric information, this breadth does not establish how performance scales with the number or coverage of games. It also does not determine whether gains arise from a minimum number of games, a particular diversity of mechanics, or fortunate compatibility between a mixture and a test task. A larger study should vary these factors independently.
+
+Transfer is selective and can be negative, so benchmark-wise selection would overstate generality. Compiler outputs still require validation: the appendix audit finds failures in reset and invalid-action tests even when extraction and syntax succeed. Reward reliability is measured with the present rival, not across opponent families, and a different rival may change both score calibration and the strategies that receive credit. The human study covers only disagreements on one ToMBench subtask and does not measure interactive preference. Other-mixture seeds, broader human evaluation, adaptive rivals, and evaluation of joint behavior rather than one policy in a fixed population therefore remain future work.
+
+\section{Conclusion}
+
+We introduced a template-based compiler for executable social environments and trained a weaker model against stronger rivals across game mixtures. Across ToMBench, LLM-Coordination, and MAgIC, frozen checkpoints produce targeted gains on mechanically distinct tasks, while matched single-game controls transfer less consistently. No checkpoint wins every metric. The results support auditable environment diversity as a useful source of transferable training signal for social skills improvement.
+
+\section*{Acknowledgments}
+
+This work was supported by the Director's Fund Project of State Key Lab of AI Safety and the National Talent Program.
+
+\bibliography{aaai2027}
+
+\end{document}

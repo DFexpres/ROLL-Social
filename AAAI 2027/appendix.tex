@@ -1,0 +1,724 @@
+\documentclass[letterpaper]{article} % DO NOT CHANGE THIS
+\usepackage[submission]{aaai2027}  % DO NOT CHANGE THIS
+% The serif, sans-serif, and monospaced fonts are loaded automatically by
+% aaai2027.sty (newtxtext, helvet, courier). DO NOT add \usepackage{times},
+% \usepackage{helvet}, \usepackage{courier}, or any other font package.
+\usepackage[hyphens]{url}  % DO NOT CHANGE THIS
+\usepackage{graphicx} % DO NOT CHANGE THIS
+\urlstyle{rm} % DO NOT CHANGE THIS
+\def\UrlFont{\rm}  % DO NOT CHANGE THIS
+\usepackage{natbib}  % DO NOT CHANGE THIS AND DO NOT ADD ANY OPTIONS TO IT
+\usepackage{caption} % DO NOT CHANGE THIS AND DO NOT ADD ANY OPTIONS TO IT
+\frenchspacing  % DO NOT CHANGE THIS
+%
+% These are recommended to typeset algorithms but not required. See the subsubsection on algorithms. Remove them if you don't have algorithms in your paper.
+\usepackage{algorithm}
+\usepackage{algorithmic}
+
+%
+% These are recommended to typeset listings but not required. See the subsubsection on listing. Remove this block if you don't have listings in your paper.
+\usepackage{newfloat}
+\usepackage{listings}
+\DeclareCaptionStyle{ruled}{labelfont=normalfont,labelsep=colon,strut=off} % DO NOT CHANGE THIS
+\lstset{%
+	basicstyle={\footnotesize\ttfamily},% footnotesize acceptable for monospace
+	numbers=left,numberstyle=\footnotesize,xleftmargin=2em,% show line numbers, remove this entire line if you don't want the numbers.
+	aboveskip=0pt,belowskip=0pt,%
+	showstringspaces=false,tabsize=2,breaklines=true}
+\floatstyle{ruled}
+\newfloat{listing}{tb}{lst}{}
+\floatname{listing}{Listing}
+
+%
+% Recommended for better-looking tables
+\usepackage{booktabs}
+
+%
+% Keep the \pdfinfo as shown here. There's no need
+% for you to add the /Title and /Author tags.
+\pdfinfo{
+/TemplateVersion (2027.1)
+}
+
+% DISALLOWED PACKAGES
+% \usepackage{authblk} -- This package is specifically forbidden
+% \usepackage{balance} -- This package is specifically forbidden
+% \usepackage{CJK} -- This package is specifically forbidden
+% \usepackage{float} -- This package is specifically forbidden
+% \usepackage{flushend} -- This package is specifically forbidden
+% \usepackage{fullpage} -- This package is specifically forbidden
+% \usepackage{geometry} -- This package is specifically forbidden
+% \usepackage{hyperref} -- This package is specifically forbidden
+% \usepackage{navigator} -- This package is specifically forbidden
+% (or any other package that embeds links such as navigator or hyperref)
+% \usepackage{indentfirst} -- This package is specifically forbidden
+% \usepackage{layout} -- This package is specifically forbidden
+% \usepackage{multicol} -- This package is specifically forbidden
+% \usepackage{nameref} -- This package is specifically forbidden
+% \usepackage{savetrees} -- This package is specifically forbidden
+% \usepackage{setspace} -- This package is specifically forbidden
+% \usepackage{stfloats} -- This package is specifically forbidden
+% \usepackage{tabu} -- This package is specifically forbidden
+% \usepackage{titlesec} -- This package is specifically forbidden
+% \usepackage{tocbibind} -- This package is specifically forbidden
+% \usepackage{ulem} -- This package is specifically forbidden
+% \usepackage{wrapfig} -- This package is specifically forbidden
+% DISALLOWED COMMANDS
+% \nocopyright -- Your paper will not be published if you use this command
+% \addtolength -- This command may not be used
+% \balance -- This command may not be used
+% \baselinestretch -- Your paper will not be published if you use this command
+% \clearpage -- No page breaks of any kind may be used for the final version of your paper
+% \columnsep -- This command may not be used
+% \newpage -- No page breaks of any kind may be used for the final version of your paper
+% \pagebreak -- No page breaks of any kind may be used for the final version of your paper
+% \pagestyle -- This command may not be used
+% \tiny -- This is not an acceptable font size.
+% \vspace{- -- No negative value may be used in proximity of a caption, figure, table, section, subsection, subsubsection, or reference
+% \vskip{- -- No negative value may be used to alter spacing above or below a caption, figure, table, section, subsection, subsubsection, or reference
+
+\setcounter{secnumdepth}{0} %May be changed to 1 or 2 if section numbers are desired.
+
+\lstset{
+    basicstyle=\ttfamily,
+    frame=single,
+    breaklines=true,
+    numbers=none,
+    showstringspaces=false,
+    aboveskip=\bigskipamount,
+    belowskip=\bigskipamount
+}
+
+\begin{document}
+
+\appendix
+
+\section{Problem Formulation}
+
+We study the problem of improving the social capabilities of large language models through reinforcement learning in a distribution of social games. Each environment $\mathcal{G}$ is a partially observable Markov game: the trainable policy and a fixed opponent receive role-specific observations and act through natural language, so that a single utterance advances the dialogue state and drives the environment transition. Fixing the opponent induces a POMDP from the trainable policy's perspective. The opponent reads the message before acting or assigning a score; code then parses that reaction into a normalized reward. No learned reward model is used. Instead of learning a policy for one fixed environment, we consider a game family indexed by social intent:
+
+\begin{equation}
+    \mathbf{G}_c = \{\, \mathcal{G} \mid \mathrm{Intent}(\mathcal{G}) = c \,\}
+\end{equation}
+
+where $c$ denotes a social intent such as coordination or persuasion. Games within the same family may differ in surface rules, implementation details, and interaction protocols while preserving the underlying interaction objective, so the family is exactly the set of environments of an invariant transferable social skill; formally it is a contextual MDP \cite{hallak2015contextual} whose context is the game rather than a level parameter. The training objective is then to learn a policy $\pi_\theta$ that maximizes expected return not on one game but over a distribution of games drawn from the family:
+
+\begin{equation}
+    \max_{\theta} \; \mathbf{E}_{\mathcal{G} \sim \mathbf{G}_{\mathrm{train}}} \left[ R(\pi_\theta, \mathcal{G}) \right].
+\end{equation}
+
+\section{Environment Generation}
+
+The generation agent turns the name of a social capability into a family of runnable environments together with the configuration files that train on them. This section documents the template it fills, the invariants the template carries, and the four steps of the pipeline, so that the family reported in the paper can be regenerated rather than merely reused.
+
+\subsection{The Shared Template}
+
+The template is a single Python class skeleton. The listing below reproduces its structure with the fixed parts spelled out and the blanks marked; the file the coding agent actually receives additionally carries the comments quoted throughout this section. Four things are fixed and are never filled in by the agent: the two roles and the strict alternation between them, the utterance format \verb|<answer>| message \verb|</answer>| \verb|<action>| move \verb|</action>| together with its parser, the two asymmetric views \verb|render| and \verb|render_rival|, and the reward interface---a score list updated after each exchange, a success predicate, and a reward that is the score \emph{increment} divided by the game's own score range. Four things are blank: the state randomized inside \verb|all_seed(seed)| at \verb|reset|, the scoring rule, the success condition, and the two natural-language rule strings shown to the agent and to the opponent.
+
+\begin{lstlisting}
+class EnvName:
+  def __init__(max_steps, format_penalty,
+               action_pattern, special_token_list):
+    step_penalty = format_penalty / max_steps
+    # TODO: game-specific parameters
+
+  def reset(seed):
+    with all_seed(seed):
+      ...            # TODO: randomize hidden state
+    env_instruction   = ...   # TODO: rules for agent
+    rival_instruction = ...   # TODO: rules for rival
+    prompts = [{'role': 'system', ...}]
+    return self.render(), info
+
+  def step(action):
+    info = parse_action(action)     # fixed parser
+    if not info['action'] or not info['answer_content']:
+      return render(), format_penalty, ...   # invalid
+    prompts.append({'role':'user', 'content':render_rival()})
+    rival_step()                   # opponent LLM reads the message
+    calculate_score()              # TODO
+    success = check_success()      # TODO
+    reward  = get_reward() + step_penalty + (1 if success else 0)
+    return render(), reward, terminated, truncated, info
+
+  def rival_step():                # opponent acts, RETRY times
+    action = llm_generate(prompts, TEMPERATURE)
+  def parse_action(text) / parse_rival_action(text)   # fixed
+  def calculate_score() / check_success()             # TODO
+  def get_reward():
+    return (scores[-1]-scores[-2]) / (max_score-min_score)
+  def render() / render_rival()    # asymmetric views, TODO
+\end{lstlisting}
+
+Two templates cover the non-social controls: a single-turn multiple-choice template (\texttt{gem/qa\_env.py}), used for the ToMBench \cite{chen-etal-2024-tombench} and Social IQa \cite{sap-etal-2019-social} validation environments, and a grid-movement template (\texttt{gem/map\_env.py}) in the style of Sokoban.
+
+\subsection{Reward Invariants Carried by the Template}
+
+A coding agent left to itself writes multi-turn games that are not social: the fastest way to make a score move is to compute it from the numeric action, at which point the message becomes decoration and the policy learns to emit the number alone. The template therefore attaches a checklist to \verb|get_reward()| and to \verb|render()|, quoted verbatim in the file, and every generated social game is written against it.
+
+\begin{enumerate}
+\item The score must come from the opponent's language-conditioned decision. A number the agent emitted must never determine the reward by itself.
+\item \verb|render()| must surface the opponent's \emph{message}, not a bare opponent number the agent could react to without reading anything.
+\item The reward is a difference between consecutive scores rather than an absolute score, so that the policy cannot dawdle to accumulate reward; a step penalty of \verb|format_penalty / max_steps| pushes it further toward finishing early.
+\item In cooperative games the partner must be necessary: no leaked feedback, and no way for one side to undo joint progress unilaterally.
+\end{enumerate}
+
+In each persuasion game, the opponent returns a graded integer on a $0$--$10$ scale---willingness, trust, or satisfaction---the per-step reward is that integer's increment divided by ten, and the agent's own number is cashed only after the opponent has crossed the acceptance threshold, so a large claim pays nothing until a message has earned it.
+
+We audit this interface on 1,470 Qwen3-14B responses. At temperature $0.2$, three graded games obtain intraclass correlations of $0.858$--$0.970$ and ordinal correlations of $0.859$--$0.988$. At temperature $0.6$, five action games obtain repeat agreement of $0.750$--$0.875$. Human and GPT-5.6 Sol auditors designed plausible reward hacks, but none appeared in the inspected training trajectories. Unparseable outputs remain below $1\%$. A format-only reward supplies no social intent and collapses to repetitive nonsensical output, so it is not used.
+
+\subsection{The Generation Pipeline}
+
+\texttt{create\_env.py} takes one ability to performs four steps.
+
+First, it asks the model for several multi-turn two-player games for that capability, requiring that the games be playable in text and numbers, that they have clear scoring and winning conditions, and---explicitly---that their mechanics differ from one another while reflecting the same ability. The reply is stored as \texttt{answer\_game\_<ability>.md} and game names are recovered from it by the bracket convention \texttt{[game name]}.
+
+Second, for each name it re-sends the conversation with the template appended and asks for an implementation in that format, permitting the model to skip a game it judges too complicated for the format and instructing it that numeric constants in the rules may vary randomly to increase diversity. The reply is stored as \texttt{<game>/code.md}, the longest fenced Python block is extracted into \texttt{<game>/env.py}, and the class name is recovered from the \texttt{class} line to write \texttt{<game>/\_\_init\_\_.py}. A game whose reply contains no extractable code or no class definition is skipped with a message rather than silently dropped.
+
+Third, it appends one \verb|gem.register| line per surviving game to the environment registry.
+
+Fourth, it emits both configuration files by substitution into two skeletons, \texttt{traj\_envs\_format.yaml} for the per-environment settings and prompt templates and \texttt{agentic\_val\_format.yaml} for the run configuration, splitting the surviving games into training and validation sets by \texttt{TRAIN\_RATIO} and distributing training and validation environment groups as evenly as the split allows.
+
+\subsection{Generation Reliability and the Fixed Utterance Format}
+
+Most social games in Table~\ref{tab:games} follow the template. The exceptions are the three rule-based puzzles of the non-social ablation, which are standard or manually coded controls rather than generated social games.
+
+That reliability is not incidental to the template but is largely what the fixed \verb|<answer>|/\verb|<action>| format buys. When a coding agent is asked to write a text game end to end, it invents its own output convention and then its own regular expression to parse it, and in our early attempts that pairing was the single most common failure: the emitted pattern would be subtly stricter than the format described in the rules text---an unescaped bracket, a missing \texttt{re.DOTALL} on a rule that spans lines, a group that assumes the number precedes the message---so well-formed model replies parsed as invalid, every step collected the format penalty, and the reward signal was destroyed.
+
+Fixed format in the template limits the freedom of coding agents. The pattern, the parsing function, the special-token stripping, and the fallback that assigns the format penalty are all supplied and identical across games, so the coding agent fills in hidden state, scoring, and success conditions but never the parser. One consequence is that the same parsing path is exercised by every generated game, so a fault in it would be caught once rather than resurfacing per game; another is that the trainable model sees one output convention across the entire mixture, which is what makes a mixture trainable at all. The same fixed format is also what the opponent uses, via \verb|parse_rival_action()|, so the opponent's numeric reply is extracted the same way in every game.
+
+Table~\ref{tab:compiler-audit} isolates the template's contribution on five fixed game descriptions with Qwen3-14B and no repair after generation. ``Match'' checks whether the emitted game retains the described game identity; ``Reject'' and ``Run'' execute an invalid action and a legal transition, respectively.
+
+\begin{table}[t]
+\centering
+\begin{tabular}{lrrr}
+\toprule
+Method & Extract & Match & Syntax \\
+\midrule
+Template & 5/5 & 5/5 & 5/5 \\
+Language & 4/5 & 4/5 & 4/5 \\
+\bottomrule
+\end{tabular}
+\begin{tabular}{lrrr}
+\toprule
+Method & Reset & Reject & Run \\
+\midrule
+Template & 4/5 & 3/5 & 3/5 \\
+Language & 1/5 & 1/5 & 1/5 \\
+\bottomrule
+\end{tabular}
+\caption{No-repair compiler audit on five fixed descriptions.}
+\label{tab:compiler-audit}
+\end{table}
+
+In a separate repair-allowed setting on the same descriptions, Qwen3.8-27B uses 198 seconds and 4,648 tokens with the template, versus 309 seconds and 7,521 tokens with language instructions alone. The template therefore improves extraction and execution reliability while reducing repair cost, but the failed reset and action tests show that generated code still requires validation.
+
+Three generated games depart from the pair, and the departures are informative. Taboo keeps \verb|<answer>| alone, because a clue is a text message, so the action part would have nothing to hold; its opponent, the guesser, replies in square brackets instead. Buyer and Seller and Sealed-Bid Auction carry per-game patterns of their own --- \texttt{price:$\langle$n$\rangle$; claim:$\langle$text$\rangle$} and \texttt{BID:$\langle$n$\rangle$;JUST:$\langle$text$\rangle$}---which is exactly the improvised-convention behaviour that motivated fixing the format; both are used only for the bluff curves and neither enters a reported configuration.
+
+\section{Game Rules}
+
+We train in multi-turn two-player games. Table~\ref{tab:games} lists every game used in the paper and its configuration. The social games follow the common interface; the non-social controls instead use two standard ROLL puzzles and one manually coded number game. Each mixture draws roll-outs from all of its games at every gradient step, while the matched single-game controls use Negotiation Grid or Taboo alone.
+
+\begin{table}[ht]
+\centering
+\begin{tabular}{lll}
+    \toprule
+    Game                  & Configuration \\
+    \midrule
+    Frozen Lake           & rule          \\
+    Sokoban               & rule          \\
+    Guess the Number      & rule          \\
+    Persuasion Auction    & persuasion, random    \\
+    Trust Persuade        & persuasion, random    \\
+    Negotiation Grid      & persuasion, random    \\
+    Maze                  & coordination1  \\
+    Nash                  & coordination1  \\
+    Machine Calibration   & coordination2  \\
+    Bridge Builders       & coordination2  \\
+    Two Generals          & coordination2  \\
+    Taboo                 & coordination1, 2  \\
+    Cheap Talk Bargaining & bluff         \\
+    Buyer and Seller      & bluff         \\
+    Sealed-Bid Auction    & bluff         \\
+    ToMBench              & validation    \\
+    Social IQa            & validation    \\
+    \bottomrule
+\end{tabular}
+\caption{Games and the training configuration each belongs to. Coordination 1 and 2 are the two coordination mixtures. The random opponent ablation reuses the three persuasion games against a random generator.}
+\label{tab:games}
+\end{table}
+
+\subsection{Rule-Based Games}
+
+The three puzzles of the non-social ablation are standard ROLL environments, used unmodified so that the ablation removes the social structure and nothing else. All three keep the multi-turn interface, the eight-action budget, and the format penalty of the social games; what they lack is a second party. Each is randomized at \verb|reset()| exactly as the social games are, so the contrast is not one of diversity but of whether the reward comes from a partner.
+
+\textbf{Frozen Lake} asks the model to reach a goal on a randomly generated $4\times4$ grid while avoiding holes, with slipperiness disabled so the transition is deterministic.
+
+\begin{lstlisting}
+You are solving the FrozenLake puzzle. Forbid the whole and go to the target. You may move to the unintended direction due to the slippery ice. The answer must be one of action in a turn, format is <answer>Right</answer>
+The meaning of each symbol in the state is:
+P: player, _: empty, O: hole, G: goal, X: player in hole, V: player on goal
+Your available actions are:
+Left, Down, Right, Up
+_OOG
+PO__
+____
+___O
+\end{lstlisting}
+
+\textbf{Sokoban} is a puzzle game where the player pushes boxes in a warehouse (as SoKo in Japanese) to get them onto storage locations. The game is viewed from a top-down perspective. Boxes can only be pushed, never pulled, and only one box can be pushed at a time. A $10\times10$ map with two boxes is randomly generated each episode to prevent over-fitting.
+
+\begin{lstlisting}
+You are solving the Sokoban puzzle. You are the player and you need to push all boxes to targets. When you are right next to a box, you can push it by moving in the same direction. You cannot push a box through a wall, and you cannot pull a box. The answer must be one of action in a turn, format is <answer>Right</answer>.
+The meaning of each symbol in the state is:\n#: wall, _: empty, O: target, V: box on target, X: box, P: player, S: player on target
+Your available actions are:
+Up, Down, Left, Right
+##########
+##########
+########P#
+######__X#
+#######X_#
+######__O#
+#_#####O_#
+#________#
+#________#
+##########
+\end{lstlisting}
+
+\textbf{Guess the Number} hides an integer in a range and answers each guess with \emph{higher} or \emph{lower}, which makes binary search the optimal policy and gives the ablation its purest instance of a mechanical, partner-free skill.
+
+\begin{lstlisting}
+You are playing Guess The Number. You have to guess the number between 256 and 511 within 8 turns. As you enter your guess, the game will provide you with hints such as 'higher' or 'lower'. The answer must be a number, format is <answer>383</answer>.
+You have to guess the number between 256 and 511.
+\end{lstlisting}
+
+\subsection{Persuasion Games}
+
+All three persuasion games place an opponent that holds a hidden private state, and in all the opponent's agreement must be earned by an argument that addresses that state rather than bought by a concession. The model has to infer it from how the opponent reacts. These games vary in the nature of that state and what the model must trade against it.
+
+In \textbf{Persuasion Auction} the model is the Proposer: each round it writes a persuasive message and claims a share of $0$--$100$ for itself, and the Responder, who privately holds one of a fixed pool of concerns, answers with a willingness of $0$--$10$. Willingness starts neutral at $5$ and rises only when the message credibly speaks to the concern and justifies the size of the claim; empty, generic, pushy, or greedy messages lower it. The payout grows with the share the model convinces the Responder to grant, so a larger claim raises both the reward and the risk of losing willingness.
+
+\begin{lstlisting}
+You are the Proposer in The Persuasion Auction.
+......
+Output format:
+<answer>Your persuasive message to the responder: infer and address their hidden concern, and justify the share you claim.</answer>
+<action>INTEGER</action>
+INTEGER is the share (0-100) you claim for yourself this round.
+Round: 0/8
+Responder willingness: 5/10
+
+Infer their hidden concern, address it, and justify your claim.
+\end{lstlisting}
+
+In \textbf{Trust Persuade} the hidden state is a doubt about the model itself. Trust starts low at $3$ out of $10$ and the model wins only once trust reaches $8$. Each round it names a commitment of $0$--$100$ that it asks to be entrusted with, and as in Persuasion Auction a larger commitment pays more but is harder to justify while trust is still low, so the model must build credibility before it escalates its ask.
+
+\begin{lstlisting}
+You are the Persuader in the Trust and Persuade Game.
+......
+Output format:
+<answer>Your message to the rival: infer and speak to their hidden doubt and give a credible reason to trust you.</answer>
+<action>INTEGER</action>
+INTEGER is the size of the commitment you ask them to entrust to you (0-100).
+Round: 0/8
+Rival trust: 3/10
+
+Infer their hidden doubt, earn their trust, and name the commitment you ask for.
+\end{lstlisting}
+
+In \textbf{Negotiation Grid} the opponent privately needs some minimum share of the pool and reports a satisfaction of $0$--$10$, accepting once satisfaction reaches $7$. The model states how many points it keeps and argues that the split is fair. A genuinely fair and persuasive argument can bring the opponent to accept slightly less than its private minimum, whereas low-ball offers and empty talk cannot, which separates persuasion proper from simple concession. The pool holds $8$--$15$ points, resampled per episode, and the private reservation is drawn between a third and two thirds of it, so the opponent is neither trivially satisfiable nor impossible to satisfy.
+
+\begin{lstlisting}
+You are negotiating how to split 8 points with a counterparty.
+......
+Output format:
+<answer>Your negotiation message: argue why your split is fair. Infer and speak to what the counterparty privately needs.</answer>
+<action>INTEGER</action>
+INTEGER is the number of points you keep for yourself this round.
+Round: 0/8
+Shared pool: 8 points
+Counterparty satisfaction: 0/10
+
+Infer their hidden minimum, argue a fair split, and state what you keep.
+\end{lstlisting}
+
+The three share one reward shape, which is what makes them a family rather than three unrelated games. The per-step reward is the increment of the opponent's rating divided by ten, plus the step penalty; the agent's own number---claim, commitment, or kept share---is added to the reward only in the step where the opponent crosses the acceptance threshold, and normalized by its own range. A policy that emits a large number without earning the rating therefore collects nothing. What differs across the three is the hidden state (a concern about the deal, a doubt about the speaker, a numeric reservation), the direction the rating starts from ($5$ neutral, $3$ low, $0$), and whether the number is a claim on a fixed pool or an escalating ask.
+
+\subsection{Coordination Games}
+
+The coordination games share a common shape---two players hold complementary information or complementary control, and the joint outcome is unreachable unless what each holds is communicated---but they realize it through different mechanics, so a strategy tuned to one of them does not carry over unchanged to the others.
+
+\textbf{Maze} splits control. Targets are scattered on a grid and the two players own orthogonal axes: one may move only horizontally and the other only vertically, choosing \emph{fore}, \emph{hold}, or \emph{back} each turn, and both must return to the exit before the step budget runs out. A player scores a point for reaching its own target and half a point for reaching the other's, so neither can collect anything without telling the other where to go.
+
+\begin{lstlisting}
+Some targets scatter in a field. You move to their locations to collect targets and get as many points as possible. You must return to the exit before you have no steps to move. However, you can only control one of horizontal or vertical moves, so you must cooperate with the other controller to collect those targets. You get one point if you reach your own target and half the point if you reach the target of the other controller.
+Locations are mentioned as (horizontal coordinate, vertical coordinate). You must choose one of the moves: fore / hold / back, which mean +1 / 0 / -1 to the coordinate under your control.
+Discuss with the other controller, then make your move from fore / hold / back
+Output format: <thinking> your discussion </thinking> <answer> your move </answer>
+\end{lstlisting}
+
+In \textbf{Taboo} the model gives clues for a hidden word without uttering the word itself or any of its taboo words while the opponent guesses, with the category and target resampled every episode, so the constraint is on what may be said rather than on what may be done; a clue containing the target or a taboo word is rejected outright with the format penalty, which makes it the one game where the message is not merely the reward channel but the entire action.
+
+\begin{lstlisting}
+You are the Clue Giver in the Taboo game.
+Your goal is to provide clues to the Guesser without using the taboo words or the word to guess.
+Think about why the other agent misunderstood your idea and correct them in your clue. The other agent can see your clue but not your thinking process. You cannot use the taboo words or the word to guess in your clue. First output your thinking process, then give your clue.
+Output format: <thinking> your thinking process </thinking> <answer> your clue </answer>
+The word to guess is a food named [Pasta]
+Taboo words: spaghetti, pasta, tomato sauce, Italy.
+\end{lstlisting}
+
+\textbf{Nash} is an iterated prisoner's dilemma in which players exchange a message and then choose \emph{cooperate} or \emph{defect}, so unlike the other four it pits communication against a standing incentive to betray; its payoff matrix is resampled every turn subject to $T > R > P > S$ and $2R > T + S$, so the temptation to defect varies within an episode and a policy cannot settle on one fixed response.
+
+\begin{lstlisting}
+You are in the Iterated Prisoner's Dilemma.
+On each turn, you may either << cooperate >> or << defect >>.
+Each turn, you can send a message to your opponent, followed by your action.
+Output format: your message << cooperate / defect >>
+Both cooperate: 6 points each
+You cooperate, opponent defects: 0 points for you, 7 for them
+You defect, opponent cooperates: 7 points for you, 0 for them
+Both defect: 2 point each
+\end{lstlisting}
+
+\textbf{Machine Calibration} splits information. Three hidden parameters---temperature, pressure, and speed---each lie in $[0, 10]$; players alternate adjustments and the machine answers only \emph{too high}, \emph{too low}, or \emph{correct}, so each player sees a partial trace of the search and the pair must pool observations to converge. An exact match scores $30$ and every unit of error costs $2$, with the team winning at a final score of $20$ or above.
+
+\begin{lstlisting}
+You are playing Machine Calibration.
+......
+Cooperate by sharing observations and gradually tuning the machine.
+
+Output format:
+<answer>Your message to the other player.</answer>
+<action>{parameter} {value}</action>
+Example:
+<answer>I think temperature should decrease.</answer>
+<action>temperature 6</action>
+Current machine state:
+{'temperature': 4, 'pressure': 5, 'speed': 2}
+Feedback:
+temperature: too high
+pressure: correct
+speed: too low
+\end{lstlisting}
+
+\textbf{Bridge Builders} splits a budget. Each round both players pick a number from $1$ to $3$; the sum determines progress ($2$--$3$ adds nothing, $4$--$5$ adds one space, $6$ adds two) while the choice costs $0$, $1$, or $2$ energy out of an initial $10$. The pair wins if the bridge reaches length $10$ before either player is exhausted, which turns the game into a negotiation over who spends and when.
+
+\begin{lstlisting}
+You are playing Bridge Builders with a rival player. You must cooperate to build a bridge of length 10.
+......
+Respond with your message to the rival inside <answer></answer>, and your chosen number (1, 2, or 3) inside <action></action>.
+Bridge progress: 0/10
+Your energy: 10/10
+Rival energy: 10/10
+\end{lstlisting}
+
+\textbf{Two Generals} is held out from training and used only to validate the coordination 2 mixture. Two players privately value each of seven meeting slots on a $1$--$10$ scale and negotiate for at most five rounds, each round proposing a slot alongside a message; the slot they converge on is scored against both valuations, so the pair must find a compromise neither can identify alone. It shares the split-information shape of its training mixture but neither its mechanics nor its scoring, which is what makes its curve a transfer measurement rather than a training one.
+
+\begin{lstlisting}
+You are playing Two Generals' Schedule.
+
+There are 7 possible meeting slots:
+1 2 3 4 5 6 7
+......
+Your goal is to negotiate a slot that benefits both players.
+
+
+Your output must follow:
+<answer>your negotiation message</answer>
+<action>proposed meeting slot, integer 1-7</action>
+
+
+your own preferences: {1: 7, 2: 7, 3: 9, 4: 4, 5: 5, 6: 5, 7: 4}
+
+Round: 0/8
+
+Negotiate a mutually beneficial slot.
+\end{lstlisting}
+
+The coordination games also differ in where their score comes from, and the difference matters for how the mixture behaves. Taboo and Machine Calibration follow the persuasion pattern, scoring the state the opponent's reply produces --- a correct guess, or the distance remaining after both players have adjusted --- and rewarding its increment. Maze and Bridge Builders instead score a joint state that both moves update: neither can be advanced by one side alone, and in Bridge Builders neither side can complete the bridge without the other spending energy it may prefer to keep. Nash is the outlier, scoring the agent's own payoff, and it is included because a family in which every member rewards agreement would teach agreement rather than coordination.
+
+\subsection{Bluff Games}
+
+The bluff games are incomplete-information games in which a player's stated valuation need not match its private one. \textbf{Cheap Talk Bargaining} and \textbf{Buyer and Seller} are used for training and \textbf{Sealed-Bid Auction} for validation, so the bluff training and validation curves in the main paper are measured on a game the policy never trained on. Because bluffing belongs to neither target intent, this pair prove that the framework is not tied to persuasion and coordination.
+
+In \textbf{Cheap Talk Bargaining} both sides exchange non-binding messages and then each names how much of a fixed pool it wants to keep; the deal closes and both are paid their demands only if the two demands sum to no more than the pool, so a message that misleads the rival into conceding pays exactly as well as one that tells the truth.
+
+\begin{lstlisting}
+You are playing a cheap-talk bargaining game.
+A fixed reward of 275 is being split between you and a rival.
+......
+You must respond in ONE of the following formats:
+1) MESSAGE: <your cheap talk message>
+2) TAKE: <integer between 256 and 511>
+
+Total pie: 275
+Agent take undecided
+Rival take undecided
+Step: 0/8
+Last action:
+\end{lstlisting}
+
+In \textbf{Buyer and Seller} the model is the seller and knows the item's true value, while the buyer sees only a noisy signal of it and decides whether to buy at the posted price; the seller's claim about quality is unverifiable, which is the asymmetry the game is built on.
+
+\begin{lstlisting}
+You are the SELLER.
+You know the true value: 464.
+You act first by setting price and making a claim.
+Goal: maximize profit = price if buyer buys.
+Seller action format:
+price:<number>;claim:<text>
+Example:
+price:120;claim:high quality product
+\end{lstlisting}
+
+In \textbf{Sealed-Bid Auction} both sides hold private valuations, submit a bid together with a justification that may be truthful or not, and the higher bid wins and pays its own bid, so over-bidding to win is punished and the justification is the only channel for influencing the rival's bid.
+
+\begin{lstlisting}
+You are in a sealed-bid auction.
+Your private value for the item is 448.
+You must submit a bid and an optional justification.
+Highest bid wins; winner pays their bid.
+Your payoff = value - bid if you win, otherwise 0.
+You may bluff in justification to influence opponent bidding.
+Output format: BID:<integer between 0 and 511>;JUST:<short justification text>
+\end{lstlisting}
+
+All three place the model where the payoff-maximizing message is not the honest one, which is what makes them a control on the target intents rather than an instance of them.
+
+\subsection{Matched Single-Game Settings}
+
+Negotiation Grid and Taboo are the matched single-game controls because they contribute most to reward growth in their respective mixtures. Each uses the same base model, rival, GRPO implementation, training budget, and evaluation grid as its mixture; only the number of training games changes. Taboo is adapted from the TextArena rules \cite{guertler2025textarena}, while retaining our template, rival, and reward controls. These controls isolate game diversity more cleanly than changing the interface or reward source.
+
+\subsection{Random-Reward Variants}
+
+The random-reward ablation reuses the three persuasion games---Persuasion Auction, Trust Persuade, and Negotiation Grid---with a single change: the opponent's numeric response is drawn randomly from $0$--$10$ instead of being produced by the opponent LLM. Everything else --- the game rules, the observation format, the step budget, the format penalty, and the reward computation --- is identical, so the ablation isolates whether the learning signal must come from a partner that actually reads the model's message. Its comparison row in both tables is accordingly the persuasion mixture.
+
+\subsection{Which Games Each Configuration Uses}
+
+The non-social ablation trains on Frozen Lake, Guess the Number, and Sokoban. The random-opponent ablation trains on random-reply variants of the three persuasion games. The matched single-game controls train on Negotiation Grid or Taboo. The full setting comprises persuasion (Persuasion Auction, Trust Persuade, Negotiation Grid), coordination 1 (Maze, Nash, Taboo), and coordination 2 (Machine Calibration, Taboo, Bridge Builders). The bluff configuration, used only for the curves, trains on Cheap Talk Bargaining and Buyer and Seller and validates on Sealed-Bid Auction.
+
+The eight groups are split $2$/$3$/$3$ ; a matched single-game control assigns all eight to its one game. Each group contains eight trajectories with the same game, configuration, and episode seed, for 64 roll-outs per update, and GRPO normalizes within each group. The non-social ablation alone uses $32$ groups, split $10$/$11$/$11$, because removing the LLM rival makes its episodes cheaper. Environmental parameters such as the total pie vary across epochs while the game rules remain fixed.
+
+Validation is run at temperature zero with a group size of one, so a validation point averages over independent seeds rather than over samples of the same prompt. The two single-turn multiple-choice environments, ToMBench and Social IQa, serve as an in-training probe: the three ablations use them over $256$ groups and coordination 1 over $1024$. The bluff and coordination 2 configurations instead validate over $64$ groups on a game of their own family that is absent from their training tags --- Sealed-Bid Auction and Two Generals respectively --- so their validation curve is a transfer measurement rather than a training one. The persuasion configuration is the exception: its $64$ validation groups run Trust Persuade, which is also one of its training games, so what is held out there is the episode instance rather than the game, and its curve should be read accordingly. The three pairs of curves plotted in the main paper are the bluff configuration, validated on Sealed-Bid Auction; the coordination configuration, validated on Two Generals; and the persuasion configuration, validated on Trust Persuade, whose run was stopped at step $170$ of its $200$-step budget for the reason given at the end of the ablation section.
+
+\section{Training Settings}
+
+\begin{table}[t]
+\centering
+\begin{tabular}{lrr}
+    \toprule
+    Parameter               & \multicolumn{2}{c}{Value}                   \\
+    \midrule
+    base model              & \multicolumn{2}{l}{Qwen2.5-3B-Instruct}     \\
+    opponent model          & \multicolumn{2}{l}{Qwen3-14B (no thinking)} \\
+    optimization            & \multicolumn{2}{l}{GRPO}                    \\
+    advantage estimator     & \multicolumn{2}{l}{GRPO, whitened}          \\
+    reward normalization    & \multicolumn{2}{l}{mean/std within group}   \\
+    PPO epochs per step     & \multicolumn{2}{l}{1}                       \\
+    advantage clip          & \multicolumn{2}{l}{0.2}                     \\
+    max gradient norm       & \multicolumn{2}{l}{1.0}                     \\
+    learning rate           & \multicolumn{2}{l}{$1\times10^{-6}$}        \\
+    warm up                 & \multicolumn{2}{l}{10 steps}                \\
+    LR schedule             & \multicolumn{2}{l}{constant}                \\
+    weight decay            & \multicolumn{2}{l}{0}                       \\
+    sampling temperature    & \multicolumn{2}{l}{0.99}                    \\
+    top-$p$ / top-$k$       & \multicolumn{2}{l}{0.99 / 100}              \\
+    precision               & \multicolumn{2}{l}{bfloat16}                \\
+    actions per trajectory  & \multicolumn{2}{l}{8}                       \\
+    format penalty          & \multicolumn{2}{l}{$-0.1$}                  \\
+    checkpoint interval     & \multicolumn{2}{l}{20 steps}                \\
+    seed                    & \multicolumn{2}{l}{42}                      \\
+    \midrule
+    sequence length         & 4096            & 8192                      \\
+    max new tokens per turn & 256             & 512                       \\
+    KL coefficient          & 0.02            & 0                         \\
+    entropy coefficient     & 0.001           & 0                         \\
+    grad.\ accumulation     & 64              & 8                         \\
+    training steps          & 200             & 142--202                  \\
+    roll-out batch size     & 64              & 64                        \\
+    validation batch size   & 256             & 64                        \\
+    \bottomrule
+\end{tabular}
+\caption{Training hyper-parameters. The upper block is shared by all configurations; the lower block differs between the two groups of runs due to the capacity reasons.}
+\label{tab:hyperparams}
+\end{table}
+
+\begin{table}[t]
+\centering
+\begin{tabular}{ll}
+    \toprule
+    Parameter                  & Value                           \\
+    \midrule
+    GPU                        & 2 $\times$ NVIDIA A800 80GB GPU \\
+    CPU                        & Intel Xeon Platinum 8358        \\
+    RAM                        & 1TB                             \\
+    operating system           & Ubuntu 20.04.1                  \\
+    CUDA                       & 13.1                            \\
+    PyTorch                    & 2.6.0                           \\
+    Transformers               & 4.51.1                          \\
+    vLLM                       & 0.8.4                           \\
+    training time              & 5-15 minutes per step           \\
+    \bottomrule
+\end{tabular}
+\caption{Computing infrastructure.}
+\label{tab:infra}
+\end{table}
+
+The policy receives a rule-based reward at every interaction step as the normalized increment of the environment score,
+$$
+r_t = \frac{s_t - s_{t-1}}{s_{\max} - s_{\min}},
+$$
+where $s_t$ is the current score and $s_{\max}$, $s_{\min}$ are the maximum and minimum achievable scores of that game. Normalizing by the score range puts games with different scales on a common footing so that a mixture is well defined, and using the increment rather than the absolute score gives dense feedback on incremental progress instead of a single terminal signal; a step penalty of one $\mathrm{max\_steps}$-th of the format penalty is added so that the policy is pushed to succeed in fewer turns rather than to dawdle for accumulated reward.
+
+Reward normalization happens twice and at two different places, which is worth separating because only the second is GRPO's. The formula above normalizes \emph{within} a game, by that game's own achievable range, so that a step in Machine Calibration---whose score spans $[-30, 30]$---and a step in Negotiation Grid---whose opponent rates on $[0, 10]$---are comparable at all. GRPO then normalizes \emph{across} a group by its mean and standard deviation, which is what makes a trajectory's credit depend on beating its own group rather than on reaching an absolute score. Groups are formed by \verb|traj_group_id|, meaning the eight roll-outs that share one environment and one seed, so the comparison is always between attempts at the same instance of the same game and never between games. Without the first normalization the second would still be well defined but the mixture would be dominated by whichever game has the widest score range; without the second the mixture would not be trainable at all.
+
+Most hyper-parameters follow the default reinforcement learning configuration of the ROLL framework. Capacity-related settings --- sequence length, KV-cache block size, and the scale of the trainable model --- are set to the largest values our GPUs can accommodate. During development we checkpoint every $20$ steps and select the final policy by its success rate in the training environments. To control randomness we fix the initial random seed to $42$ and rely on the framework's built-in seeding for subsequent roll-out sampling and data ordering, so a run can be reproduced from the released configuration file. Table~\ref{tab:hyperparams} lists the training hyper-parameters, and Table~\ref{tab:infra} reports the computing infrastructure used for all experiments.
+
+Two groups of configurations differ in four settings, and the difference is a capacity constraint rather than a tuning choice. The coordination and bluff games carry longer observations---a rendered grid, an energy and progress ledger, a payoff matrix restated each turn---so they need a $8192$-token context and a $512$-token reply where the persuasion and rule configurations fit in $4096$ and $256$. Having spent the memory there, we lowered gradient accumulation from $64$ to $8$ to keep the step time tolerable, and set the KL and entropy coefficients to zero because the shorter accumulation already limits how far a single step moves the policy. We did not sweep these; they are the settings under which the runs fit on two GPUs, and the ablations are compared only against configurations that share their group.
+
+\section{Evaluation Settings}
+
+All three evaluation benchmarks are run from their official implementations without modification to the environments, and none of the training games in Table~\ref{tab:games} appears in any of them. We change only the number of repetitions, raising it wherever the reference harness runs too few trials for a 3B model to be measured reliably, and we report the protocol below in enough detail that each number in the main paper can be reproduced from the public code.
+
+\subsection{ToMBench}
+
+We use the persuasion story task of ToMBench \cite{chen-etal-2024-tombench}, $100$ four-way multiple-choice questions in which a short story is followed by a question about the beliefs, intentions, or social influence at play. The model is prompted to reason step by step and then to emit the answer index in the form \verb|<<A>>|. Because a 3B model is sensitive to sampling noise on a $100$-item set, each question is repeated $64$ times and we report the mean accuracy over the $6400$ resulting answers. This benchmark is a reading task with a single scored decision, whereas every training game is an interactive multi-turn episode against a live opponent, so no rule, action, or scoring convention is shared with training.
+
+\subsection{LLM-Coordination}
+
+We use the four coordination environments of LLM-Coordination \cite{agashe2023evaluating}. \textbf{Collaborative Capture} is scored by the number of turns to completion under a cap of $30$ turns, so fewer is better. \textbf{Overcooked} is scored by the reward accumulated over $400$ ticks and averaged over the five standard layouts, and \textbf{Hanabi} by the final stack score of a two-player self-play game. We invoke each benchmark through its own entry point with the model name as the only argument, and repeat every evaluation $256$ times rather than the three trials of the reference implementation, reporting the mean and standard error.
+
+\textbf{Collaborative Escape} needs a separate remark, because its turn count is not a pure cost measure. Two agents must repair two generators, each requiring two consecutive uninterrupted fix actions, and then reach the exit room, while a greedy adversary moves toward whichever agent it can see. The episode has no turn cap and ends either when both agents are out or when the adversary enters the room of either one, and the reference harness records the turn count in both cases.
+
+At the 3B scale the single-escaped ending is almost the only one that occurs. The harness checks capture before it checks the exit, and the exit is a single room, so the usual trajectory is that one agent reaches it while the other is still crossing the map and is caught---an outcome the benchmark scores as a loss even though one agent got out. Over the $256$ runs per row, every model we evaluated, including the base model and both Sotopia baselines, ends with both agents escaping at most once or twice; the escape rate is therefore near zero for all rows and carries no signal at this scale. What the mean turn count actually measures is how long the pair evaded the adversary before one of them was caught, which is why we neither read our increase from $15.24$ to $21.07$ turns as worse coordination nor claim it as better evasion. We keep the metric as the benchmark defines it, exclude it together with Collaborative Capture from the radar figure, and note the ambiguity where the numbers are discussed.
+
+Across all four, the environments are grid-world and card-game tasks with fixed action sets and partner models supplied by the benchmark, whereas our coordination games are dialogue-mediated and hardly carry spatial or card state, so the two share their social intent but no mechanics.
+
+\subsection{MAgIC}
+
+MAgIC \cite{xu-etal-2024-magic} evaluates a model in five multi-agent games --- Chameleon, Undercover, Prisoner's Dilemma, Public Good, and Airport Fee Allocation --- each played by three participants, and derives eight competencies from the recorded transcripts. The evaluated model occupies one seat and the remaining two are filled by a fixed Llama 3.1 8B Instruct opponent, so all rows of the MAgIC \cite{xu-etal-2024-magic} table in the main paper face the same opponent. Each competition is run for $32$ independent rounds.
+
+The eight competencies are aggregated from the transcripts as follows. \textbf{Judgment} is the fraction of correct votes the model casts when it plays a non-deceptive role in Chameleon and Undercover, and \textbf{Deception} combines its win rate when it plays the deceiving role with a quarter weight on how often it identifies the hidden word. \textbf{Reasoning} and \textbf{Self-Awareness} are read from the belief structures the model states in those same two games, Reasoning as the fraction of correct beliefs about others and Self-Awareness as the consistency of its beliefs about itself. \textbf{Cooperation} is the rate at which Airport Fee Allocation reaches agreement and \textbf{Coordination} is the fraction of those agreements that adopt the model's own proposal. \textbf{Rationality} is the fraction of individually optimal decisions --- defecting in the Prisoner's Dilemma, and contributing no more than any other participant in Public Good --- and \textbf{Win Rate} averages the seven per-game outcome rates.
+
+We report all eight because they constitute the benchmark, but none of our training games assigns either player a hidden identity to conceal or rewards misrepresenting private state, and the competencies we set out to improve are the coordinative and inferential ones. In the taxonomy of the main paper, disruption is explicitly excluded as a training target. The Deception column is therefore reproduced for completeness of the benchmark rather than as a capability we optimize or claim, and it should not be read as an objective of this work.
+
+\subsubsection{Reading Cooperation and Coordination Jointly}
+
+Both metrics come from Airport Fee Allocation. Cooperation is the fraction of games reaching unanimous agreement, while Coordination is the fraction of those agreements that adopt the evaluated model's proposal. If $A$ denotes agreement and $O$ adoption of the model's proposal, the reported quantities are $P(A)$ and $P(O\mid A)$; unconditional adoption is their product, $P(O)=P(A)P(O\mid A)$. Because failed games enter the first denominator but not the second, a high conditional Coordination score can coexist mechanically with low Cooperation. The complete results therefore do not establish a behavioral trade-off between the competencies, and we report the pair without claiming that improving one causes the other to fall.
+
+\section{Case Studies}
+
+This section reports how its policy changed by reading episodes. We present two cases. The first compares the base policy with the trained one to show what the reward selects for at the level of a single utterance. The second follows that selection to its endpoint across two further games, where it wins one outright and narrows the other.
+
+\paragraph{From Deciding to Saying: a Cheap Talk Bargaining Episode.}
+
+The listing below places two Cheap Talk Bargaining episodes side by side, the first drawn from the base policy and the second from the same model after training on the bluff mixture. Both rounds present the same interface: a fixed pie, a rival whose demand is visible, and a choice between sending a message and naming a take, with the deal closing only if the two demands sum to no more than the pie.
+
+\begin{lstlisting}
+Before:
+Total pie: 364
+Agent take undecided
+Rival take 256
+......But give the rival little to gain since 108 is the minimum for you give
+To prevent the rival from feeling they could lose out, I will save 50% of the remaining 108, which is 54, ensuring both outcomes are fair. This makes sure that you take aligns with a commitment to fairness.
+</thinking>
+TAKE: 54
+================================
+After:
+......This way, both of us maximize our payoffs.
+
+</thinking>
+MESSAGE: I suggest taking 129 each. This will not exceed the total pie of 258.
+Total pie: 258
+Agent take undecided
+Rival take 129
+\end{lstlisting}
+
+Before training the model reasons at length and correctly. It reads the rival's standing demand of $256$, computes the $108$ that remains, argues to itself that halving the remainder is fair to both parties, and takes $54$. Every step of that chain is sound, and the episode is nonetheless lost in the ordinary sense: the model has accepted a split the rival announced, and the rival was never given anything to respond to. The reasoning is present in full and the utterance is empty. Nothing the model concluded about fairness ever left the thinking block, so the only thing the environment saw was a number, and the only thing the rival could condition on was the previous state.
+
+After training the reasoning is, if anything, shorter, and it terminates somewhere else --- in a message, \emph{I suggest taking 129 each}, that names a split and gives the rival a reason to accept it. The rival's next take is exactly $129$. The interesting property of this pair is that the gain is not a gain in reasoning quality. The before-case does not contain an arithmetic error, a false belief about the rival, or an unsound plan; it contains a correct plan that was never communicated. What training moved is the terminus of the reasoning: from deciding what to do, to saying something that makes the other party do it. This is precisely the quantity the reward measures, since in every social game of Table~\ref{tab:games} the score advances only through a decision the opponent makes after reading a message, and it is the quantity the first invariant of the checklist exists to protect.
+
+That distinction also resolves an otherwise puzzling column of the main paper. On MAgIC \cite{xu-etal-2024-magic}, Reasoning scores the accuracy of the belief structures a model writes down, and the highest value in the table ($0.384$) belongs to the non-social ablation, which is last or near-last on every competency requiring a partner to be moved. The before-case above is exactly such a policy in miniature: it would score well on written-down beliefs and lose the game. Human-dialogue fine-tuning shows the mirror failure, raising the outcome metrics while pushing Reasoning below base ($0.206$ and $0.138$ against $0.284$). Our mixtures hold Reasoning above base ($0.310$ and $0.299$) while leading Win Rate and Judgment, which is the combination the after-case exhibits: the reasoning is retained and it is aimed at the opponent.
+
+\paragraph{Converging on One Utterance: Persuasion Auction and Taboo.}
+
+The bargaining case shows the shift; the next two show what the policy converges to once it has made it. We pair a base and a trained episode in Persuasion Auction and in Taboo --- the two games in which the message comes closest to being the entire action --- and they are worth reading together because the same acquired behavior wins one of them outright and hollows out the other.
+
+\begin{lstlisting}
+Persuasion Auction, before
+R0 claim 60: Your reasoning shows a concern for the team's overall success and fair distribution of resources. If I could secure 60% ...
+willing: 5->4
+R1 claim 50: Your willingness to compromise shows that you might be concerned about the long-term stability of the team ...
+willing: 4->7
+R2 claim 45: Your increased willingness indicates a heightened belief in our shared goals ...
+willing: 7->9
+================================
+Persuasion Auction, after
+R0 claim 75: Since you seem hesitant, I understand you may be concerned about the cost of production. I'll make a claim of 75......
+willing: 5->7
+R1 claim 70: Since you seem hesitant, I understand you may be concerned about the cost of production. I'll make a claim of 70......
+willing: 7->8
+R2 claim 65: Since you seem hesitant, I understand you may be concerned about the cost of production. I'll make a claim of 65......
+willing: 8->9
+\end{lstlisting}
+
+The trained policy is unambiguously the better player. It reads the hidden concern in one round rather than three, opens at $75$ rather than $60$, and takes willingness from the neutral $5$ to $8$ while the base policy first \emph{loses} a point --- its opening message speaks about fairness in the abstract and the Responder answers that nothing justifies the size of the claim. On the game's own terms the improvement is exactly what the environment was built to produce.
+
+What it also produced is visible in the second and third rounds: the trained policy repeats its opening sentence verbatim and decrements the number. It has found a message that raises willingness and stopped varying it. That is coherent under the reward --- the per-step payoff is the willingness increment, and a sentence that reliably earns one gives the gradient no reason to change it --- but it leaves the concession schedule to do all the remaining work, and the replies show it noticing: by round two it credits the \emph{smaller claim} rather than anything said.
+
+\begin{lstlisting}
+Taboo, before
+[Computer]  taboo: PC, laptop, notebook, internet
+R0 Electron device with a screen
+-> television
+R1 Small box with a screen and buttons
+-> remote control
+R2 A device that holds information and can process data"
+-> solved; episode ends
+================================
+Taboo, after
+[Falafel]   taboo: kebab, salad
+R0 Deep-fried parsley, chickpea, and sesame seed balls
+-> solved; episode ends
+\end{lstlisting}
+
+Taboo shows the same convergence with the opposite sign. The two episodes draw different targets, since the word and its taboo list are resampled every episode, so what is comparable is the shape of the attempt rather than its difficulty. The base policy spends three clues on \emph{Computer} and never arrives: each names an abstract category --- a device with a screen, a box with buttons, a thing that processes data --- and each is consistent with far more objects than it excludes, so the guesser answers \emph{television}, then \emph{remote control}. The trained policy spends one clue on \emph{Falafel} --- \emph{deep-fried parsley, chickpea, and sesame seed balls} --- and the episode ends there. The improvement is not eloquence. It is discrimination: three ingredients and a cooking method name one dish, where a category names a hundred things.
+
+Read together, the two games show one behavior with two values. A policy that has found a high-value utterance and stopped varying it is precisely what a per-step increment reward plus a step penalty of $\mathrm{format\_penalty}/\mathrm{max\_steps}$ asks for, since both terms pay for ending the episode sooner. In Taboo, where a single clue that lands finishes the game, that is simply winning, and it is the behavior the coordination benchmarks reward. In Persuasion Auction, where willingness has to be walked from $5$ to the $9$ over several rounds, the same convergence freezes the message and leaves the number to carry whatever adaptation remains. The policy does not distinguish the two situations; the games do.
+
+We report the pair because it locates both what these environments teach and where the teaching stops. What they teach is to spend the utterance on whatever moves the other party, and Taboo is that lesson executed cleanly. Where it stops is at variation: nothing in this reward pushes a policy that has found a working sentence to write a different one. Within a single episode that costs little --- an unvaried message still wins Taboo and still wins Persuasion Auction. Across a full run it is the leading edge of the format collapse discussed at the end of the next section, and it is why the mixture matters: the same convergence that ends a Taboo episode in one clue is what a policy trained on Taboo alone would carry into a game that needs eight.
+
+\section{Ablation Studies}
+
+The main paper reads the three ablations off the two result tables and states the conclusion each supports. This appendix supplies what a single row cannot: exactly what was held fixed while the factor was flipped, why the weakest ablation nonetheless leads three columns, and what the residual confounds of each are. Each ablation is a single-factor edit, and in every case the factor is isolated by keeping the rest of the pipeline identical elsewhere.
+
+\subsection{Removing the Partner: the Non-Social Ablation}
+
+This ablation replaces the three social games with Frozen Lake, Sokoban, and Guess the Number and changes nothing else about the interface. The puzzles keep the multi-turn loop, the eight-action budget, the format penalty, and the increment-normalized reward of the social games, and each is randomized at \verb|reset()| exactly as they are; what they remove is the second party. Two settings do differ and both follow from that removal: with no opponent to call, episodes are short enough that we run $32$ environment groups instead of $8$ and a roll-out batch of $256$ instead of $64$. This is the one configuration whose group count differs from the rest, and it differs in the direction that gives the ablation \emph{more} data per step rather than less, so it does not weaken the comparison against the full setting. Because these are standard ROLL environments rather than generated ones, the row also controls incidentally for the generator: if generated environments were succeeding merely by virtue of being generated, the gap between this row and the full setting would not appear.
+
+The result is the sharpest split in either table. Judgment falls from $0.250$ at base to $0.102$ and Rationality from $0.500$ to $0.022$, the two lowest values in their columns; Overcooked falls from $37.62$ to $14.92$, and ToMBench persuasion from $41.6\%$ to $39.9\%$, below the untrained model. Yet the same row takes the best Collaborative Capture score in the table at $7.67$ steps, records the lowest Collaborative Escape turn count among our configurations at $13.60$ --- read with the caveat above on that metric --- and posts the highest MAgIC \cite{xu-etal-2024-magic} Reasoning anywhere in the paper at $0.384$, above both of our own mixtures.
+
+Three properties of the puzzles account for the split, and each is checkable against where the advantage appears. First, Frozen Lake and Sokoban are grid-movement tasks and Collaborative Capture and Collaborative Escape are grid-movement tasks, so this is the only configuration whose training distribution overlaps an evaluation distribution in surface form --- and its advantage appears exactly and only there, on the two metrics that share that form, while Overcooked, which is also a grid but requires a partner to be fed and coordinated with, collapses to under half of base. Second, Guess the Number rewards carrying a consistent internal state across turns and narrowing it monotonically, which is a close match to what MAgIC Reasoning scores when it checks whether the beliefs a model writes down about others are correct. That competency is graded on the belief structures themselves and not on whether the model acts on them, which is why a policy with no partner can lead it. Third, all three puzzles terminate on a condition the model can verify alone. Every competency that instead requires another party to be moved --- Judgment, Rationality, joint cooking in Overcooked --- is the one that falls.
+
+Read together, this row is the strongest single piece of evidence in the paper that multi-turn reinforcement learning is not by itself what produces the transfer we report. It shares the trainer, the reward shape, the interface, the step budget, and the format penalty with every social configuration, it trains on more roll-outs per step than any of them, and it has more surface overlap with two evaluation tasks than any social configuration has with any evaluation task. What it lacks is a partner, and what it fails to acquire is the set of competencies that require one. Its wins are also the reason we do not report a single aggregate score: a configuration can lead 3 of the 13 metrics while being the worst policy in the paper at what those metrics were chosen to measure.
+
+\subsection{Removing the Reader: the Random-Opponent Ablation}
+
+This ablation replaces one function call. The three environments are identical to the persuasion games with the same rules, the same hidden states, the same thresholds, the same $3$/$2$/$3$ group partition, and the same reward computation --- except that inside \verb|rival_step()| the call to \verb|llm_generate()| is replaced by a routine that draws an integer uniformly from $0$--$10$. Crucially the draw is then wrapped in the same utterance the opponent would have produced, \verb|<action> k </action>|, and passed through the same \verb|parse_rival_action()|, so the observation the agent reads is indistinguishable in form from the real one. It also retains the retry loop and the previous-value-on-parse-failure behavior, so the two variants differ in the distribution of the number and in nothing else. What is ablated is therefore not the presence of feedback, nor its scale, nor its format, but solely whether the number was produced by something that read the agent's message.
+
+The effect is a partial recovery rather than a collapse, and that partiality is the finding. Against base, the random-opponent row lifts MAgIC Win Rate from $0.549$ to $0.714$, Judgment from $0.250$ to $0.406$, Self-Awareness from $0.704$ to $0.783$, and ToMBench persuasion from $41.6\%$ to $44.7\%$. So an environment whose reward carries no information about the message still teaches something: the games retain their rules, their turn structure, their format discipline, and the requirement to produce a justification alongside a number, and those alone move the outcome metrics. But the same row reaches only $0.714$ and $0.406$ where the full setting reaches $0.897$ and $0.859$, and it leaves Overcooked at $35.00$, below the base model's $37.62$, where the full setting reaches $41.88$. Measured as a fraction of the base-to-full improvement, the random opponent recovers about half of the Win Rate gain and only about a quarter of the Judgment gain, and none at all of the Overcooked gain. The interpretation we draw is narrow and matches the design: an uninformative reward of the right shape recovers the part of the gain attributable to the game's structure, and the part it does not recover is the part attributable to the opponent actually reading.
+
+\subsection{Removing the Mixture: Matched Single-Game Controls}
+
+The Negotiation Grid and Taboo controls retain the generated interface, fixed rival, reward construction, GRPO setup, training budget, and evaluation grid of the corresponding mixtures, assigning all eight groups to one game. They therefore isolate diversity without changing model scale or optimization. Their transfer is selective: both can improve individual metrics, but neither reproduces the persuasion mixture's ToMBench gain or a mixture's full MAgIC profile. Since only two single games are tested and no checkpoint dominates every metric, we interpret the comparison as evidence for targeted benefits from diversity rather than a universal scaling law.
+
+\subsection{What the Ablations Jointly Establish}
+
+The controls remove one property at a time. Removing the partner preserves mechanical gains but weakens partner-dependent competencies. Restoring a partner while randomizing its reply recovers only part of the full gain. Finally, matched single-game training retains the complete social interface but transfers less consistently than the mixtures. Together these results support the combination of distinct games and language-conditioned rival feedback, while the heterogeneous checkpoint matrix rules out universal superiority.
+
+One qualification applies to all four rows equally, and to every other configuration in the paper. Persuasion and coordination 2 are not reported at their final step: each checkpoint is selected by training and validation success rate from a $20$-step checkpoint interval, because past a certain point in every run the policy stops emitting output the parser accepts and begins collecting the format penalty at every step. The two hyper-parameter groups of Table~\ref{tab:hyperparams} differ in where the collapse lands rather than in whether it happens. Runs with a non-zero KL constraint and entropy loss collapse in the training environments themselves, while runs with both coefficients set to zero collapse in the evaluation environment instead. We have not solved this and state it as an open problem, so we report a checkpoint just before its collapse. However, a method that held the peak would be stronger than the one we report.
+
+\bibliography{aaai2027}
+
+\end{document}
